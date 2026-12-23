@@ -1,0 +1,2 @@
+# the shared books keep their line ends and letters exactly as they are
+tests/books/** -text

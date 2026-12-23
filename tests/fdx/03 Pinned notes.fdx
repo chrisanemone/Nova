@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="6">
+
+  <Content>
+    <Paragraph Type="Scene Heading" id="8f3981cb-623b-4f9a-b9f8-1c701f5efb18">
+      <SceneProperties Length="3/8" Page="1" Title="">
+        <SceneArcBeats>
+          <CharacterArcBeat Name="ADA">
+            <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="0" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="27ea53cc-e0b7-4a2e-b959-b66c7b9209b5"/>
+          </CharacterArcBeat>
+          <CharacterArcBeat Name="HUGO">
+            <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="0" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="4f553fa6-9369-46cf-9887-79a7fb4bc820"/>
+          </CharacterArcBeat>
+        </SceneArcBeats>
+      </SceneProperties>
+      <Text>INT. HARBOUR OFFICE - NIGHT</Text>
+    </Paragraph>
+    <Paragraph Type="Action" id="f7efdef8-bd87-4fd0-bfb0-d011c6895c6f">
+      <Text>Ada lifts the LANTERN and looks at the clock.</Text>
+    </Paragraph>
+    <Paragraph Type="Character" id="29f436ed-0dca-4ca5-9336-2d1c51f992b0">
+      <Text>HUGO</Text>
+    </Paragraph>
+    <Paragraph Type="Dialogue" id="0dab3369-5a88-4e78-ae7f-2b5ae8e5749f">
+      <Text>The café is closed. Naïve of me — I brought a CAKE anyway.</Text>
+    </Paragraph>
+    <Paragraph Type="Action" id="f0f8cacb-3f9d-4c0c-bfe7-ff2bfa226749"/>
+    <Paragraph Type="Action" id="62426c51-1b0d-4149-a305-f6f309052efb">
+      <Text>Rain on the glass. The door blows OPEN.</Text>
+    </Paragraph>
+    <Paragraph Type="Action" id="7e173293-ef0c-4530-8cc1-71550478d7a6">
+      <DualDialogue>
+        <SpellCheckIgnoreLists>
+          <IgnoredRanges/>
+          <IgnoredWords/>
+        </SpellCheckIgnoreLists>
+        <Paragraph Type="Character" id="14e7308c-f698-489f-abc6-8ad700ecf659">
+          <Text>ADA</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue" id="b9edc487-6636-44f2-9e55-e3267108ec0c">
+          <Text>Shut it!</Text>
+        </Paragraph>
+        <Paragraph Type="Character" id="b2abfe2f-0c6a-4a5b-b4ba-5b7f15e3253d">
+          <Text>HUGO</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue" id="92b81ee2-e86f-46ed-ac12-376aab0d9456">
+          <Text>I have no HANDS free!</Text>
+        </Paragraph>
+      </DualDialogue>
+    </Paragraph>
+    <Paragraph Type="Action" id="7a8240a6-ab8e-41f3-9ab9-fc91d1ea1814">
+      <Text>The lamp goes out. SILENCE.</Text>
+    </Paragraph>
+  </Content>
+
+  <TitlePage>
+    <HeaderAndFooter FooterFirstPage="Yes" FooterVisible="No" HeaderFirstPage="No" HeaderVisible="Yes" StartingPage="1">
+      <Header>
+        <Paragraph Alignment="Right" FirstIndent="0.00" Leading="Regular" LeftIndent="1.25" OutlineLevel="0" RightIndent="-1.25" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="0324393b-504f-4b2a-bae2-3c9de6a88c45">
+          <DynamicLabel AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="" Type="Page #"/>
+          <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">.</Text>
+        </Paragraph>
+      </Header>
+      <Footer>
+        <Paragraph Alignment="Right" FirstIndent="0.00" Leading="Regular" LeftIndent="1.25" OutlineLevel="0" RightIndent="-1.25" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="d569a8ee-294b-4db2-a142-fe751b1c36bb">
+          <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style=""> </Text>
+        </Paragraph>
+      </Footer>
+    </HeaderAndFooter>
+    <Content>
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="1.00" OutlineLevel="0" RightIndent="7.50" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="3301e206-2a11-4852-a771-fe4914847295"/>
+    </Content>
+    <TextState Scaling="75" Selection="0,0" ShowInvisibles="No"/>
+  </TitlePage>
+
+  <ScriptNotes>
+    <ScriptNote Color="#FFFF00000000" DateModified="20261222T050913" DateTime="20261222T050256" Id="6" Name="one" Range="42,49" RefId="067a6c22-0b13-47ac-bf6d-4f1585c57066" Type="General" WriterID="" WriterName="">
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="b2d511aa-a34b-440f-b0e9-17caa71f2169">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">one</Text>
+      </Paragraph>
+    </ScriptNote>
+    <ScriptNote Color="#FFFF00000000" DateModified="20261222T050913" DateTime="20261222T050256" Id="7" Name="two" Range="125,129" RefId="5594b7e0-c4c8-4bff-b948-7ddf21b5c7a6" Type="General" WriterID="" WriterName="">
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="5128975b-e467-4d89-a94e-750c0a00452e">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">two</Text>
+      </Paragraph>
+    </ScriptNote>
+    <ScriptNote Color="#FFFF00000000" DateModified="20261222T051111" DateTime="20261222T050256" Id="8" Name="three" Range="173,173" RefId="a54c472e-544d-4a4f-b51a-76e385877244" Type="General" WriterID="" WriterName="">
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="8.50" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="6936e6ce-57df-4826-b10a-3eb5d5ed704d">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">three</Text>
+      </Paragraph>
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="8.50" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="5ae48d26-73fa-4109-ab69-3b71c4fd8e76"/>
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="8.50" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="c1600410-d1a8-451b-8f49-d40814ad2efc">
+        <Text AdornmentStyle="0" Font="Arial" RevisionID="0" Size="12" Style="">Testing testing</Text>
+      </Paragraph>
+    </ScriptNote>
+    <ScriptNote Color="#FFFF00000000" DateModified="20261222T050913" DateTime="20261222T050256" Id="9" Name="four" Range="207,212" RefId="6b7feea7-5e55-4ae0-bb82-eb8a5653e20c" Type="General" WriterID="" WriterName="">
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="d4a68007-faec-41f8-8e6d-93f40b2fec5e">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">four</Text>
+      </Paragraph>
+    </ScriptNote>
+    <ScriptNote Color="#FFFF00000000" DateModified="20261222T050913" DateTime="20261222T050256" Id="10" Name="five six" Range="238,245" RefId="499e2396-34b0-479b-b672-469556553c7e" Type="General" WriterID="" WriterName="">
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="d5170899-11bb-4eb9-8f6f-1527f782963d">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">five</Text>
+      </Paragraph>
+      <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="1" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="5e31e19d-6dca-4cdd-80e5-5d154987409c">
+        <Text AdornmentStyle="0" Font="Courier Final Draft" RevisionID="0" Size="12" Style="">six</Text>
+      </Paragraph>
+    </ScriptNote>
+  </ScriptNotes>
+
+</FinalDraft>

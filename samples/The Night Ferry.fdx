@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="5">
+  <Content>
+    <Paragraph Type="Transition"><Text>FADE IN:</Text></Paragraph>
+    <Paragraph Type="Scene Heading"><Text>INT. NIGHT FERRY - SALOON - NIGHT</Text></Paragraph>
+    <Paragraph Type="Action"><Text>Forty empty seats and one passenger. NELL (30s) is asleep on a rucksack.</Text></Paragraph>
+    <Paragraph Type="Character"><Text>PURSER</Text></Paragraph>
+    <Paragraph Type="Parenthetical"><Text>(gently)</Text></Paragraph>
+    <Paragraph Type="Dialogue"><Text>Madam. We have arrived.</Text></Paragraph>
+    <Paragraph Type="Character"><Text>NELL</Text></Paragraph>
+    <Paragraph Type="Dialogue"><Text>Where?</Text></Paragraph>
+    <Paragraph Type="Action"><Text>He looks out of the window. He looks at his </Text><Text Style="Italic">watch.</Text></Paragraph>
+    <Paragraph Type="Character"><Text>PURSER</Text></Paragraph>
+    <Paragraph Type="Dialogue"><Text>Yesterday, madam. We do apologise.</Text></Paragraph>
+    <Paragraph Type="Transition"><Text>CUT TO:</Text></Paragraph>
+    <Paragraph Type="Scene Heading"><Text>EXT. NIGHT FERRY - DECK - NIGHT</Text></Paragraph>
+    <Paragraph Type="Action"><Text>The harbour lights, all of them, going out one by one in the wrong order.</Text></Paragraph>
+    <Paragraph Type="Transition"><Text>FADE OUT.</Text></Paragraph>
+  </Content>
+</FinalDraft>

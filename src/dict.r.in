@@ -1,0 +1,23 @@
+/* The dictionary (tools/mkdict.py makes data/ from SCOWL): 128 the
+   English words, 129 American spellings, 130 British (-ise and -ize).
+   'NOdw' the front-coded words, read a block at a time; 'NOdx' where
+   each block starts. CMake makes dict.r from this, with the data folder's path. */
+
+data 'NOdw' (128, "Words", purgeable) { $$read("@NOVA_DATA@/dict-common.dat") };
+data 'NOdx' (128, "Words", purgeable) { $$read("@NOVA_DATA@/dict-common.idx") };
+data 'NOdw' (129, "US", purgeable) { $$read("@NOVA_DATA@/dict-us.dat") };
+data 'NOdx' (129, "US", purgeable) { $$read("@NOVA_DATA@/dict-us.idx") };
+data 'NOdw' (130, "UK", purgeable) { $$read("@NOVA_DATA@/dict-uk.dat") };
+data 'NOdx' (130, "UK", purgeable) { $$read("@NOVA_DATA@/dict-uk.idx") };
+
+/* two bits a word, in order: how common it is (see mkdict.py) */
+data 'NOdc' (128, "Words", purgeable) { $$read("@NOVA_DATA@/dict-common.com") };
+data 'NOdc' (129, "US", purgeable) { $$read("@NOVA_DATA@/dict-us.com") };
+data 'NOdc' (130, "UK", purgeable) { $$read("@NOVA_DATA@/dict-uk.com") };
+
+data 'NOdv' (128, "Words", purgeable) { $$read("@NOVA_DATA@/dict-common.vc") };
+data 'NOdv' (129, "US", purgeable) { $$read("@NOVA_DATA@/dict-us.vc") };
+data 'NOdv' (130, "UK", purgeable) { $$read("@NOVA_DATA@/dict-uk.vc") };
+
+/* SCOWL's licence, which asks to go with its words */
+data 'TEXT' (200, "SCOWL") { $$read("@NOVA_DATA@/scowl.txt") };

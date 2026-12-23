@@ -1,0 +1,60 @@
+{
+  "id": "book-mxy5171h-mgzep",
+  "title": "Salt Road",
+  "subtitle": "A Story",
+  "series": "",
+  "author": "Ada Finch",
+  "wordGoal": 0,
+  "created": "2026-12-22T03:22:11.046Z",
+  "modified": "2026-12-22T03:27:53.477Z",
+  "chapterOrder": [
+    "ch-mxy51mlc-dcko",
+    "ch-mxy532t7-3uga",
+    "ch-mxy58fin-nabk",
+    "ch-mxy5494v-tpyh"
+  ],
+  "tabNames": {
+    "notes": "Notes",
+    "outline": "Outline"
+  },
+  "chapterTitles": {
+    "ch-mxy532t7-3uga": "The Weir & Co"
+  },
+  "chapterNotes": {
+    "ch-mxy51mlc-dcko": "Ada and the tide",
+    "ch-mxy58fin-nabk": "Nobody comesempty quay"
+  },
+  "wordCount": 42,
+  "dailyCounts": {
+    "2026-12-21": {
+      "start": -5,
+      "end": 42
+    }
+  },
+  "lastPosition": {
+    "chapterId": "ch-mxy51mlc-dcko",
+    "pIdx": 0,
+    "off": 0,
+    "scroll": 840,
+    "at": 1797910065439,
+    "tab": "outline",
+    "tabScroll": 0
+  },
+  "sectionNotes": {
+    "ch-mxy51mlc-dcko": [
+      {
+        "id": "sec-mxy541bavjs",
+        "text": "She finds the inn"
+      }
+    ]
+  },
+  "chapterKinds": {
+    "ch-mxy5494v-tpyh": "part"
+  },
+  "looseCards": [
+    {
+      "id": "lc-mxy58dt9",
+      "text": "What if the lamp is out?"
+    }
+  ]
+}

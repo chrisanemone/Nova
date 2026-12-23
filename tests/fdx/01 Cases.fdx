@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="5">
+
+  <Content>
+    <Paragraph Type="Action">
+      <Text></Text>
+    </Paragraph>
+    <Paragraph Type="Transition">
+      <Text>fade in:</Text>
+    </Paragraph>
+    <Paragraph Number="1" Type="Scene Heading">
+      <SceneProperties Length="1 2/8" Page="1" Title="">
+        <SceneArcBeats>
+          <CharacterArcBeat Name="ADA">
+            <Paragraph Alignment="Left" Type="General"><Text>Not part of the script</Text></Paragraph>
+          </CharacterArcBeat>
+        </SceneArcBeats>
+      </SceneProperties>
+      <Text>int. harbour office - night</Text>
+    </Paragraph>
+    <Paragraph Type="Action">
+      <Text>Rain against the glass. ADA (40s) sorts through a </Text><Text Style="Italic">very</Text><Text> old ledger &amp; a 2*3 card_file.</Text>
+    </Paragraph>
+    <Paragraph Type="Character">
+      <Text>Ada</Text>
+    </Paragraph>
+    <Paragraph Type="Parenthetical">
+      <Text>(not looking up)</Text>
+    </Paragraph>
+    <Paragraph Type="Dialogue">
+      <Text Style="Bold+Underline">You're</Text><Text> late.</Text>
+    </Paragraph>
+    <Paragraph Type="Character">
+      <Text>HUGO (V.O.)</Text>
+    </Paragraph>
+    <Paragraph Type="Parenthetical">
+      <Text>beat</Text>
+    </Paragraph>
+    <Paragraph Type="Dialogue">
+      <Text>The ferry was late. Caf&#233; &#x2014; closed.</Text>
+    </Paragraph>
+    <Paragraph>
+      <DualDialogue>
+        <Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+        <Paragraph Type="Dialogue"><Text>The ferry is never late.</Text></Paragraph>
+        <Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+        <Paragraph Type="Dialogue"><Text>It was tonight.</Text></Paragraph>
+      </DualDialogue>
+    </Paragraph>
+    <Paragraph Type="Action">
+      <Text>EXT. QUAYSIDE is painted on the sign.</Text>
+    </Paragraph>
+    <Paragraph Type="Action">
+      <Text>CLOSE ON THE SIGN</Text>
+    </Paragraph>
+    <Paragraph Type="Shot">
+      <Text>ANGLE ON: THE BOATS</Text>
+    </Paragraph>
+    <Paragraph Type="Lyrics">
+      <Text>Row, row, row</Text>
+    </Paragraph>
+    <Paragraph Alignment="Center" Type="Action">
+      <Text>THE END</Text>
+    </Paragraph>
+    <Paragraph StartsNewPage="Yes" Type="New Act">
+      <Text>Act Two</Text>
+    </Paragraph>
+    <Paragraph Type="Scene Heading">
+      <Text>THE LIGHTHOUSE</Text>
+    </Paragraph>
+    <Paragraph Type="Transition">
+      <Text>Smash cut</Text>
+    </Paragraph>
+  </Content>
+
+  <ScriptNotes>
+    <ScriptNote ID="1" Position="12"><Paragraph><Text>A note, not the script</Text></Paragraph></ScriptNote>
+  </ScriptNotes>
+
+  <HeaderAndFooter FooterFirstPage="Yes" HeaderFirstPage="No" StartingPage="1">
+    <Header><Paragraph Alignment="Right" Type="Header"><DynamicLabel Type="Page #"/><Text>.</Text></Paragraph></Header>
+    <Footer><Paragraph Type="Footer"><Text></Text></Paragraph></Footer>
+  </HeaderAndFooter>
+
+  <TitlePage>
+    <Content>
+      <Paragraph Type="Action"><Text></Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text Style="Bold+Underline">THE HARBOUR</Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text></Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text>Written by</Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text>Jo Storm</Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text></Text></Paragraph>
+      <Paragraph Alignment="Center" Type="Action"><Text>Based on a story by Sam Lee</Text></Paragraph>
+      <Paragraph Type="Action"><Text></Text></Paragraph>
+      <Paragraph Alignment="Right" Type="Action"><Text>Second draft</Text></Paragraph>
+      <Paragraph Alignment="Right" Type="Action"><Text>18 December 2026</Text></Paragraph>
+      <Paragraph Alignment="Left" Type="Action"><Text>12 Harbour Lane</Text></Paragraph>
+      <Paragraph Type="Action"><Text>Portsmouth</Text></Paragraph>
+      <Paragraph Type="Action"><Text>&#169; 2026 Jo Storm</Text></Paragraph>
+    </Content>
+  </TitlePage>
+</FinalDraft>

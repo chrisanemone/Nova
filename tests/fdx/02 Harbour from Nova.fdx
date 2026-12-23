@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="1">
+<Content>
+<Paragraph Type="Action"><Text>FADE IN:</Text></Paragraph>
+<Paragraph Type="Scene Heading"><Text>INT. HARBOUR OFFICE - NIGHT</Text></Paragraph>
+<Paragraph Type="Action"><Text>Rain against the glass. ADA (40s) sorts through a ledger.</Text></Paragraph>
+<Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+<Paragraph Type="Parenthetical"><Text>(not looking up)</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>You're late.</Text></Paragraph>
+<Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>The ferry was late.</Text></Paragraph>
+<Paragraph>
+<DualDialogue>
+<Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>The ferry is never late.</Text></Paragraph>
+<Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>It was tonight.</Text></Paragraph>
+</DualDialogue>
+</Paragraph>
+<Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+<Paragraph Type="Parenthetical"><Text>(beat)</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>Sit down.</Text></Paragraph>
+<Paragraph Type="Scene Heading"><Text>EXT. QUAYSIDE - CONTINUOUS</Text></Paragraph>
+<Paragraph Type="Action"><Text>The boats knock together in the swell.</Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>THE END</Text></Paragraph>
+<Paragraph Type="Transition"><Text>CUT TO:</Text></Paragraph>
+</Content>
+<TitlePage>
+<Content>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>The Harbour</Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>Written by</Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>Jo Storm</Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Right" Type="Action"><Text>18 December 2026</Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Left" Type="Action"><Text>12 Harbour Lane</Text></Paragraph>
+<Paragraph Alignment="Left" Type="Action"><Text>Portsmouth</Text></Paragraph>
+</Content>
+</TitlePage>
+</FinalDraft>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="6">
+<Content>
+<Paragraph Type="Note"><Text>Opening line: is this the right night?</Text></Paragraph>
+<Paragraph Type="Scene Heading"><Text>INT. HARBOUR OFFICE - NIGHT</Text></Paragraph>
+<Paragraph Type="Action"><Text>Ada lifts the LANTERN and looks at the clock.</Text><Text>
+</Text><Text>The café in Łódź is closed.</Text></Paragraph>
+<Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+<Paragraph Type="Parenthetical"><Text>(quietly )</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>Naïve of me — I </Text><Text Style="Italic">brought</Text><Text> a </Text><Text Style="Bold">CAKE</Text><Text> anyway.</Text></Paragraph>
+<Paragraph Type="Note"><Text>six, on a line of its own</Text></Paragraph>
+<Paragraph>
+<DualDialogue>
+<Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>Shut it!</Text></Paragraph>
+<Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>I have no HANDS free!</Text></Paragraph>
+</DualDialogue>
+</Paragraph>
+<Paragraph Type="Action"><Text>The lamp goes out. SILENCE.</Text></Paragraph>
+<Paragraph>
+<DualDialogue>
+<Paragraph Type="Character"><Text>ADA</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>Who is there? I said who is there, and I will not ask it twice.</Text></Paragraph>
+<Paragraph Type="Character"><Text>HUGO</Text></Paragraph>
+<Paragraph Type="Parenthetical"><Text>(whispering)</Text></Paragraph>
+<Paragraph Type="Dialogue"><Text>Nobody. The wind, and the boats, and a very long speech to fill the column.</Text></Paragraph>
+</DualDialogue>
+</Paragraph>
+<Paragraph Type="Action"><Text>Rain on the glass &amp; the door blows OPEN.</Text></Paragraph>
+<Paragraph StartsNewPage="Yes" Type="Scene Heading"><Text>EXT. QUAY - DAWN</Text></Paragraph>
+<Paragraph Type="Action"><Text>Gulls.</Text><Text>
+</Text><Text>Then nothing.</Text></Paragraph>
+<Paragraph Type="Transition"><Text>THE END &lt;</Text></Paragraph>
+<Paragraph Type="Note"><Text>last</Text></Paragraph>
+</Content>
+<TitlePage>
+<Content>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>NOTE ROUND</Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>Written by</Text></Paragraph>
+<Paragraph Alignment="Center" Type="Action"><Text>Nova</Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+<Paragraph Type="Action"><Text></Text></Paragraph>
+</Content>
+</TitlePage>
+<ScriptNotes>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="1" Name="" Range="66,66" Type="General"><Paragraph><Text>check the clock</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="2" Name="" Range="88,88" Type="General"><Paragraph><Text>one</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="3" Name="" Range="113,113" Type="General"><Paragraph><Text>two</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="4" Name="" Range="154,154" Type="General"><Paragraph><Text>three</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="5" Name="" Range="187,187" Type="General"><Paragraph><Text>four</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="6" Name="" Range="195,195" Type="General"><Paragraph><Text>five, on a line of its own in a speech</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="7" Name="" Range="222,222" Type="General"><Paragraph><Text>seven, side by side</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="8" Name="" Range="252,252" Type="General"><Paragraph><Text>eight</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="9" Name="" Range="290,290" Type="General"><Paragraph><Text>nine &lt;&amp;&gt; &quot;quoted&quot;</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="10" Name="" Range="320,320" Type="General"><Paragraph><Text>ten</Text></Paragraph><Paragraph><Text>goes over two lines</Text></Paragraph></ScriptNote>
+<ScriptNote Color="#EBEB62627B7B" DateModified="20261221T223355" DateTime="20261221T223355" Id="11" Name="" Range="344,344" Type="General"><Paragraph><Text>eleven</Text></Paragraph></ScriptNote>
+</ScriptNotes>
+</FinalDraft>

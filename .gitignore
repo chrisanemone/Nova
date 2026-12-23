@@ -1,0 +1,5 @@
+# CMake build output (regenerate with the cmake line in CMakeLists.txt)
+build/
+__pycache__/
+*.pyc
+.DS_Store

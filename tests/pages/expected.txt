@@ -1,0 +1,195 @@
+front Copyright: 113
+front Dedication: 9
+front Also By: 20
+front own Epigraph: 0
+back Acknowledgments: 0
+back About the Author: 36
+back own Newsletter: 12
+=== written (yes)
+<!-- Nova's shared pages: put before and after every book printed or exported. A "# " section for each pen name, a "## Front: " or "## Back: " one for each page. -->
+
+# Jo Storm
+
+## Front: Copyright
+
+[[title]]
+
+Copyright © [[year]] [[Author]]
+[[isbn]] All rights reserved.
+[[ask Sam]]
+\# not a heading
+\\# nor this
+
+## Front: Dedication
+
+For *Sam*
+
+## Front: Also By
+
+Low Weir
+- High Weir
+
+## Front: Epigraph
+
+## Back: About the Author
+
+Jo lives by the sea.
+
+Jo has a boat.
+
+## Back: Newsletter
+
+Write to me.
+
+# J. K. Wren
+
+## Back: Acknowledgments
+
+Thanks.
+
+again: the same
+=== round a book: 1, front 150 back 1151
+0 bare Copyright
+96 bare centred Dedication
+108 Also By
+150 Sea Salt
+1151 About the Author
+1207 Newsletter
+=== front (yes)
+^ Sea Salt
+
+^ Copyright © 2026 Jo Storm
+^  All rights reserved.
+
+# not a heading
+^ \# nor this
+^ For *Sam*
+# Also by Jo Storm
+^ Low Weir
+- High Weir
+
+=== back (yes)
+
+# About the Author
+Jo lives by the sea.
+
+Jo has a boat.
+# Newsletter
+Write to me.
+=== round a book: 1, front 133 back 1134
+0 bare Copyright
+88 bare centred Dedication
+100 Also By
+133 bare Sea Salt
+1134 About the Author
+1190 Newsletter
+=== front (yes)
+^ Sea Salt
+
+^ Copyright © 2026 
+^  All rights reserved.
+
+# not a heading
+^ \# nor this
+^ For *Sam*
+# Also By
+^ Low Weir
+- High Weir
+
+=== back (yes)
+
+# About the Author
+Jo lives by the sea.
+
+Jo has a boat.
+# Newsletter
+Write to me.
+=== renamed (yes)
+<!-- Nova's shared pages: put before and after every book printed or exported. A "# " section for each pen name, a "## Front: " or "## Back: " one for each page. -->
+
+# Joan
+
+## Front: Copyright
+
+[[title]]
+
+Copyright © [[year]] [[Author]]
+[[isbn]] All rights reserved.
+[[ask Sam]]
+\# not a heading
+\\# nor this
+
+## Front: Dedication
+
+For *Sam*
+
+## Front: Also By
+
+Low Weir
+- High Weir
+
+## Front: Epigraph
+
+## Back: About the Author
+
+Jo lives by the sea.
+
+Jo has a boat.
+
+## Back: Newsletter
+
+Write to me.
+
+# J. K. Wren
+
+## Back: Acknowledgments
+
+Thanks.
+
+=== removed: kept last (yes)
+<!-- Nova's shared pages: put before and after every book printed or exported. A "# " section for each pen name, a "## Front: " or "## Back: " one for each page. -->
+
+# J. K. Wren
+
+## Back: Acknowledgments
+
+Thanks.
+
+# Jo Storm
+
+## Front: Copyright
+
+[[title]]
+
+Copyright © [[year]] [[Author]]
+[[isbn]] All rights reserved.
+[[ask Sam]]
+\# not a heading
+\\# nor this
+
+## Front: Dedication
+
+For *Sam*
+
+## Front: Also By
+
+Low Weir
+- High Weir
+
+## Front: Epigraph
+
+## Back: About the Author
+
+Jo lives by the sea.
+
+Jo has a boat.
+
+## Back: Newsletter
+
+Write to me.
+
+only name: Wren's
+=== nothing written (empty)
+=== round a book: 0, front 0 back 0
+=== front (empty)
+=== back (empty)

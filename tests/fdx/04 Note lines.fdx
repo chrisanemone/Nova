@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FinalDraft DocumentType="Script" Template="No" Version="4">
+  <Content>
+    <Paragraph Type="Scene Heading" id="f854b81f-3289-40e2-93ab-5ef11094f5a9">
+      <SceneProperties Length="3/8" Page="1" Title="">
+        <SceneArcBeats>
+          <CharacterArcBeat Name="ADA">
+            <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="0" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="06ae092c-369b-427c-a071-3d00138fec13"/>
+          </CharacterArcBeat>
+          <CharacterArcBeat Name="HUGO">
+            <Paragraph Alignment="Left" FirstIndent="0.00" Leading="Regular" LeftIndent="0.00" OutlineLevel="0" RightIndent="1.39" SpaceBefore="0" Spacing="1" StartsNewPage="No" id="4d7e0925-5b42-4854-b950-ed9cfcbe836e"/>
+          </CharacterArcBeat>
+        </SceneArcBeats>
+      </SceneProperties>
+      <Text>INT. </Text>
+      <Text AdornmentStyle="-1">HARBOUR</Text>
+      <Text> OFFICE - NIGHT</Text>
+    </Paragraph>
+    <Paragraph Type="Note" id="59bc962d-4fac-450e-8e40-1a05f67c47a9">
+      <Text>Ada lifts the LANTERN and looks at the clock.</Text>
+    </Paragraph>
+    <Paragraph Type="Character" id="fc84f337-d8fb-4048-941f-4866dd4fe674">
+      <Text>HUGO</Text>
+    </Paragraph>
+    <Paragraph Type="Note" id="e8148915-af07-42be-a83f-3ac4c3326894">
+      <Text>The café is closed. Naïve of me — I brought a CAKE anyway.</Text>
+    </Paragraph>
+    <Paragraph Type="Action" id="46e9f20b-adec-46b6-8f39-b129e9918d63"/>
+    <Paragraph Type="Action" id="c809d05a-e022-4f2f-8d52-4466b6efa802">
+      <Text>Rain on the glass. </Text>
+      <ScriptNote ID="1" Color="#FFFF00000000">
+        <Paragraph><Text>An older file's note, </Text><Text>in its place</Text></Paragraph>
+      </ScriptNote>
+      <Text>The door blows OPEN.</Text>
+    </Paragraph>
+    <Paragraph Type="Action" id="a86e3e9c-22e0-4bcd-a026-636d4881a437">
+      <DualDialogue>
+        <SpellCheckIgnoreLists>
+          <IgnoredRanges/>
+          <IgnoredWords/>
+        </SpellCheckIgnoreLists>
+        <Paragraph Type="Character" id="3fad9c3f-9791-49de-86e3-5986ec0f3c67">
+          <Text>ADA</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue" id="d9ad3321-9fbc-4994-8b9e-e1d9ae53a87e">
+          <Text>Shut it!</Text>
+        </Paragraph>
+        <Paragraph Type="Character" id="7f4fe063-d039-494c-80ff-b39d1d9b56db">
+          <Text>HUGO</Text>
+        </Paragraph>
+        <Paragraph Type="Dialogue" id="6043fc21-68a8-42f3-92b9-fe5fd2961ace">
+          <Text>I have no HANDS free!</Text>
+        </Paragraph>
+      </DualDialogue>
+    </Paragraph>
+    <Paragraph Type="Action" id="9336eec6-0276-4888-8233-13c5897996e0">
+      <Text>The lamp goes out. SILENCE.</Text>
+    </Paragraph>
+  </Content>
+</FinalDraft>

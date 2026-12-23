@@ -1,0 +1,9 @@
+# A single-file book, and the names of its Darlings, Cards and Words files.
+# "~4DV" and "~WSZ" were also seen on real disks, in Mac OS 9 and System 7.5.
+The Long Winter Part One.md|The Long Winter~4DV Darlings.md|The Long Winter Pa~4DV Cards.md|The Long Winter Pa~4DV Words.md
+The Long Winter Part Two.md|The Long Winter~WSZ Darlings.md|The Long Winter Pa~WSZ Cards.md|The Long Winter Pa~WSZ Words.md
+the long winter part one.md|the long winter~4DV Darlings.md|the long winter pa~4DV Cards.md|the long winter pa~4DV Words.md
+Storm.md|Storm Darlings.md|Storm Cards.md|Storm Words.md
+Ólafur’s Café by the Grey Sea.md|Ólafur’s Café b~H24 Darlings.md|Ólafur’s Café by t~H24 Cards.md|Ólafur’s Café by t~H24 Words.md
+Exactly Nineteen Ch.md|Exactly Nineteen Ch Darlings.md|Exactly Nineteen Ch Cards.md|Exactly Nineteen Ch Words.md
+Exactly Twenty Chars.md|Exactly Twenty ~N1O Darlings.md|Exactly Twenty Chars Cards.md|Exactly Twenty Chars Words.md
