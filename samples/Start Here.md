@@ -18,7 +18,7 @@ The one to open first: a short novel, nearly finished.
 - **Book > Journal**: six entries, from the first evening to the last page.
 - **Book > Progress**: four weeks of writing days, and a goal of 3,000 words.
 - **Chapter > History**: earlier drafts to read and restore. *The Log* has a kept version from when it was still a ghost story, *The Long Night* its first ending, and *Low Water* an earlier day’s draft, with a ship’s bell where the teacup is now. Nova clears away the daily copies after two weeks; the kept ones stay.
-- **Letters Nova can’t draw**: the captain in *Low Water* is called Michał, and his ł shows as a code. It’s saved as the letter itself.
+- **Letters Nova can’t draw**: the captain’s first name in *Low Water* ends with a Polish letter, an L with a stroke through it. Nova shows a code in its place, but saves the letter itself, so it’s right again on a modern computer.
 
 # The Weir Books
 
