@@ -51,7 +51,7 @@ The Releases page has Nova in two forms:
 - **`Nova.bin`**, Nova alone, in MacBinary. Get it to the Mac however you
   usually move files, and open it there with StuffIt Expander.
 
-Copy Nova to your hard disk and open it. `Nova Samples.dsk`, a floppy image too,
+Copy Nova to your hard disk and open it. `Nova_Samples.dsk`, a floppy image too,
 has some short books and scripts to try. Help > Nova Help is the guide.
 
 Double-clicking a `.dsk` in the Finder won't open it by itself: System 7 needs a

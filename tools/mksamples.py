@@ -10,9 +10,9 @@ that were different four days ago, Backups/K-9 versions kept then. This
 fills those in, works out Statistics.csv so that it ends at the words the
 book has, finds where each darling was cut, and writes in the out folder:
 
-    Nova Samples.dsk   a 1.44 MB floppy with a whole Nova Library and Nova
+    Nova_Samples.dsk   a 1.44 MB floppy with a whole Nova Library and Nova
                        (needs hfsutils)
-    Nova Samples.img   the same for Disk Copy, which opens it on the desktop
+    Nova_Samples.img   the same for Disk Copy, which opens it on the desktop
                        (its type, for the OS 9 VM's shared folder, is in
                        the .idump. The files can't go by way of that folder:
                        it hides names of 31 letters, as kept versions' are)
@@ -400,11 +400,11 @@ def disk(img):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    img = os.path.join(OUT, 'Nova Samples.dsk')
+    img = os.path.join(OUT, 'Nova_Samples.dsk')
     disk(img)
-    with open(os.path.join(OUT, 'Nova Samples.img'), 'wb') as f:
+    with open(os.path.join(OUT, 'Nova_Samples.img'), 'wb') as f:
         f.write(diskcopy(open(img, 'rb').read(), 'Nova Samples'))
-    with open(os.path.join(OUT, 'Nova Samples.img.idump'), 'w') as f:
+    with open(os.path.join(OUT, 'Nova_Samples.img.idump'), 'w') as f:
         f.write('dImgddsk\n')
     for n in BOOKS:
         print('%-36s %5d words, %2d days' % (n, max(v[1] for v in stats[n].values()), len(stats[n])))
