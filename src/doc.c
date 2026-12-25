@@ -784,46 +784,26 @@ static void ReadState(FSSpec *spec, DocState *st)
 {
     short rf;
     Handle h;
+    BookSet s;
 
     memset(st, 0, sizeof(*st));
-    memset(&g.msBook, 0, sizeof(MsBook));
-    g.bookGoal = 0;
-    g.bookColour = 0;
-    g.bookNoPages = 0;
-    g.bookDesign = 0;
-    g.nDismissed = 0;
+    memset(&s, 0, sizeof(s));
     SetResLoad(true);
     rf = FSpOpenResFile(spec, fsRdPerm);
-    if (rf == -1)
+    if (rf == -1) {
+        SetOpened(spec, &s);
         return;
+    }
     h = Get1Resource(kStateType, 128);
     if (h && GetHandleSize(h) >= (long)offsetof(DocState, hasRect)) {
         long n = GetHandleSize(h);      /* an older one is shorter */
         memcpy(st, *h, n < (long)sizeof(DocState) ? n : (long)sizeof(DocState));
     }
-    h = Get1Resource(kMsType, 128);
-    if (h && GetHandleSize(h) >= (long)sizeof(MsBook))
-        memcpy(&g.msBook, *h, sizeof(MsBook));
-    h = Get1Resource(kCountType, 128);
-    if (h && GetHandleSize(h) >= 2 * (long)sizeof(long))
-        g.bookGoal = ((long *)*h)[1];
-    if (h && GetHandleSize(h) >= 3 * (long)sizeof(long))
-        g.bookColour = ((long *)*h)[2];
-    if (h && GetHandleSize(h) >= 4 * (long)sizeof(long))
-        g.bookNoPages = ((long *)*h)[3];
-    if (h && GetHandleSize(h) >= kCountN * (long)sizeof(long))
-        g.bookDesign = ((long *)*h)[4];
-    h = Get1Resource(kRideType, 128);
-    if (h) {
-        long n = GetHandleSize(h) / (long)sizeof(unsigned long);
-        if (n > kMaxDismissed)
-            n = kMaxDismissed;
-        memcpy(g.dismissed, *h, n * sizeof(unsigned long));
-        g.nDismissed = (short)n;
-    }
+    SetFromFork(&s);
     HistoryRead();                      /* its words day by day */
     CloseResFile(rf);
     UseResFile(g.appResFile);
+    SetOpened(spec, &s);                /* its settings file, over the fork's */
 }
 
 /* Reads a single-file book into the text buffer. */
@@ -887,6 +867,7 @@ static Boolean LoadFile(FSSpec *spec)
 {
     g.script = false;
     g.scriptVer = -1;
+    MarkFiles(spec, IsBookFile(spec), &g.mark);     /* before they are read */
     if (!(IsBookFile(spec) ? BookRead(spec) : ReadSingle(spec)))
         return false;
     AfterLoad(spec);
@@ -1079,6 +1060,7 @@ void WriteState(FSSpec *spec)
     DocState st;
     FInfo fi;
 
+    SetKeep();                          /* its settings file: g.spec's, always */
     /* making the resource fork resets the file's type: keep a book file
        a book file */
     if (FSpGetFInfo(spec, &fi) != noErr)
@@ -1145,6 +1127,8 @@ void WriteState(FSSpec *spec)
             WriteResource(h);
         }
     }
+    if (!g.omni)
+        MarkPut(&g.mark);               /* the files they were counted in */
     HistoryWrite();                     /* today's words into the history */
     /* the notes dismissed from under the writing */
     h = Get1Resource(kRideType, 128);
@@ -1173,6 +1157,7 @@ static OSErr WriteFile(FSSpec *spec)
     FSClose(ref);
     if (!err) {
         FlushVol(NULL, spec->vRefNum);
+        MarkFiles(spec, false, &g.mark);
         WriteState(spec);
     }
     return err;
@@ -1248,8 +1233,10 @@ void CutName(Str63 dst, ConstStr255Param base, short keep, const char *suffix)
         dst[++dst[0]] = (unsigned char)*suffix++;
 }
 
-static const char *const kTails[6] = { " Darlings.md", " Cards.md", " Words.md",
-                                       " Statistics.csv", " Journal.md", " Notes.md" };
+#define kNTails 7
+static const char *const kTails[kNTails] = { " Darlings.md", " Cards.md", " Words.md",
+                                             " Statistics.csv", " Journal.md", " Notes.md",
+                                             " Settings.txt" };
 
 /* The name of the file with this tail that goes with the book file book.
    Before the code was added, a cut name had none (old). */
@@ -1273,7 +1260,7 @@ Boolean IsCompanion(short vRef, long dir, ConstStr255Param name)
     short i, t, n;
     char low[16];
 
-    for (t = 0; t < 6; t++) {           /* most names end otherwise */
+    for (t = 0; t < kNTails; t++) {     /* most names end otherwise */
         n = strlen(kTails[t]);
         if (name[0] > n) {
             for (i = 0; i < n; i++)
@@ -1282,7 +1269,7 @@ Boolean IsCompanion(short vRef, long dir, ConstStr255Param name)
                 break;
         }
     }
-    if (t == 6)
+    if (t == kNTails)
         return false;
     for (i = 1; ; i++) {
         memset(&pb, 0, sizeof(pb));
@@ -1451,20 +1438,27 @@ OSErr SwapFile(FSSpec *tmp, FSSpec *f)
    disk leaves the old file alone. */
 OSErr StoreFile(FSSpec *f, const unsigned char *data, long n)
 {
-    FSSpec tmp;
-    short ref;
-    OSErr err, cerr;
+    OSErr err;
     long k = ToUTF8(data, n, NULL);
     unsigned char *u = (unsigned char *)malloc(k + 1);
 
     if (!u)
         return memFullErr;
     ToUTF8(data, n, u);
-    err = MakeTemp(f, &tmp);
-    if (err) {
-        free(u);
+    err = StoreBytes(f, u, k);
+    free(u);
+    return err;
+}
+
+/* The same, for k bytes as they are. */
+OSErr StoreBytes(FSSpec *f, const unsigned char *u, long k)
+{
+    FSSpec tmp;
+    short ref;
+    OSErr cerr, err = MakeTemp(f, &tmp);
+
+    if (err)
         return err;
-    }
     err = FSpOpenDF(&tmp, fsRdWrPerm, &ref);
     if (!err) {
         err = FSWrite(ref, &k, u);
@@ -1472,7 +1466,6 @@ OSErr StoreFile(FSSpec *f, const unsigned char *data, long n)
         if (!err)
             err = cerr;
     }
-    free(u);
     if (err)
         FSpDelete(&tmp);
     else
@@ -1701,6 +1694,7 @@ static void AutosaveStep(void)
     as.on = false;
     if (!err) {
         FlushVol(NULL, as.tmp.vRefNum);
+        MarkFiles(&as.tmp, false, &g.mark);
         WriteState(&as.tmp);
         err = SwapIn(&as.tmp, &g.spec);
     } else {
@@ -2118,7 +2112,9 @@ Boolean DocSaveAs(void)
     SegRec *oldSegs = g.segs;
     long oldN = g.nSegs;
     Boolean oldFolder = g.folderBook, oldRewrite = g.rewriteAll, oldHas = g.hasFile;
-    Boolean oldLooseDirty;
+    Boolean oldLooseDirty, oldKept = g.setKept;
+    BookSet oldSet = g.setWas;
+    FSSpec sets;
 
     PStrFromC(name, "Untitled");
     if (g.hasFile && g.folderBook) {
@@ -2152,6 +2148,12 @@ Boolean DocSaveAs(void)
     oldLooseDirty = g.looseDirty;
     if (!oldHas)
         g.bookDesign = NewDesign(0);    /* a new book's cover */
+    /* its settings file goes along: it may have lines that Nova doesn't
+       know, or a name too long to show */
+    if (oldHas && (oldFolder ? FSMakeFSSpec(oldSpec.vRefNum, oldSpec.parID, "\pSettings.txt", &sets)
+                             : Companion(&oldSpec, " Settings.txt", &sets)) == noErr)
+        CopyFile(&sets, book.vRefNum, book.parID, "\pSettings.txt");
+    g.setKept = false;
     g.spec = book;
     g.folderBook = true;
     g.segs = NULL;
@@ -2175,6 +2177,8 @@ Boolean DocSaveAs(void)
         g.folderBook = oldFolder;
         g.rewriteAll = oldRewrite;
         g.hasFile = oldHas;
+        g.setWas = oldSet;
+        g.setKept = oldKept;
         ErrorAlert("Nova couldn't save the book.", err);
         return false;
     }

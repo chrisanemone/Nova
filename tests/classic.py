@@ -41,6 +41,12 @@ Boolean EditReplace(long pos, long del, const unsigned char *ins, long n, long c
         .replace('ScriptCaps(ParaStart(start), ParaEnd(start + del))', 'false')
         .replace('static void Script', 'void Script').replace('static Boolean FootLeave', 'Boolean FootLeave'))(
         open(sys.argv[1].replace('doc.c', 'edit.c'), encoding='latin-1').read())
+    + (lambda t: ''.join(t[t.index(a):t.index(b)] for a, b in (
+        ('static long pStart', 'static long k;'),
+        ("/* the paragraph's words as read", 'static unsigned char said'),
+        ('static long SentenceEnd(long from);', '/* what the voice is given')))
+        + ('#define ALOUD_SEL(a, z) (inFoot = FootAround(a, z))\n' if 'FootAround(' in t else '#define ALOUD_SEL(a, z)\n'))(
+        open(sys.argv[1].replace('doc.c', 'speak.c'), encoding='latin-1').read())
     + r'''
 /* Counting words: what CountRange says, against a plain count of the text
    with the placeholders the page finds (GetPara) and the boneyard out of it */
@@ -110,6 +116,64 @@ static void Wrong(const char *what, long got, long want)
     fputc(10, stderr);
     exit(1);
 }
+/* Read Aloud: what would be spoken, a sentence between bars, with the
+   footnotes shut (0), one open (1) or Show Markdown on (2); sel: only these
+   words selected */
+static int AloudTest(void)
+{
+    static const struct { const char *text; int mode; const char *sel, *want; } t[] = {
+        { "He waited^[He always waited.], and left. She stayed.", 0, 0, "He waited, and left.|She stayed.|" },
+        { "He waited^[He always waited.], and left. She stayed.", 1, 0, "He waited, and left.|She stayed.|" },
+        { "He waited^[He always waited.], and left. She stayed.", 2, 0, "He waited, and left.|She stayed.|" },
+        { "He left.^[So [he] said. Twice.] She stayed.", 2, 0, "He left.|She stayed.|" },
+        { "One^[a] two^[b] three.", 2, 0, "One two three.|" },
+        { "A^[see [[page]] here] b [[later]] c.", 2, 0, "A b c.|" },
+        { "A [[later]] b^[see [[page]]] c.", 2, 0, "A b c.|" },
+        { "He waited^[He always waited. Yes.], and left.", 2, "always waited. Yes", "always waited.|Yes|" },
+        { "He waited^[He always waited.], and left.", 2, "^[He always waited.]", "He always waited.|" },
+        { "He waited^[He always waited.], and left.", 2, "waited^[He always", "waited|" },
+        { "Only *this* word.", 0, 0, "Only this word.|" },
+    };
+    int i;
+    BufInit(8192);
+    g.script = false;
+    for (i = 0; i < sizeof t / sizeof t[0]; i++) {
+        char got[400];
+        long n = strlen(t[i].text), a = 0, z = n, j, e;
+        const char *at;
+        got[0] = 0;
+        Put(0, BufLen(), t[i].text);
+        if (t[i].sel) {
+            a = strstr(t[i].text, t[i].sel) - t[i].text;
+            z = a + strlen(t[i].sel);
+        }
+        g.showMarks = t[i].mode == 2;
+        at = strstr(t[i].text, "^[");
+        g.fnOpen = t[i].mode == 1 ? at - t[i].text : -1;
+        ParaCacheFlush();
+        ALOUD_SEL(a, t[i].sel ? z : a);
+        Gather(0, 0);
+        for (j = 0; j < nSp; j = e) {
+            int any = 0;
+            while (j < nSp && (sp[j] == ' ' || map[j] < a))
+                j++;
+            e = SentenceEnd(j);
+            for (; j < e; j++)
+                if (map[j] < z)
+                    any = 1, strncat(got, (char *)&sp[j], 1);
+            if (any)
+                strcat(got, "|");
+        }
+        if (strcmp(got, t[i].want)) {
+            fprintf(stderr, "read aloud (%d) %s\n  got    %s\n  wanted %s\n", t[i].mode, t[i].text, got, t[i].want);
+            return 1;
+        }
+    }
+    g.showMarks = false;
+    g.fnOpen = -1;
+    return 0;
+}
+
 /* Typing: each letter through EdTypeRun, with Smart Punctuation on */
 static void Type(const char *t)
 {
@@ -195,9 +259,11 @@ static int CountTest(int seed)
 }
 int main(int argc, char **argv)
 {
-    static const char *tails[3] = { " Darlings.md", " Cards.md", " Words.md" };
+    static const char *tails[4] = { " Darlings.md", " Cards.md", " Words.md", " Settings.txt" };
     long n, m;
     int i;
+    if (!strcmp(argv[1], "aloud"))
+        return AloudTest();
     if (!strcmp(argv[1], "type"))
         return TypeTest();
     if (!strcmp(argv[1], "count"))
@@ -206,7 +272,7 @@ int main(int argc, char **argv)
         Str255 book; Str63 out;
         book[0] = strlen(argv[2]);
         memcpy(book + 1, argv[2], book[0]);
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 4; i++) {
             CompanionName(book, tails[i], false, out);
             printf("%s%.*s", i ? "|" : "", out[0], out + 1);
         }

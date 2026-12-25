@@ -18,15 +18,19 @@ Once they are used, the folder also has:
 - `Cards.md`: loose cards from the outline
 - `Words.md`: words the spell checker has learned
 - `Statistics.csv`: the words written and time spent each day, as a spreadsheet
+- `Settings.txt`: the goal, byline, header and cover, one to a line, such as
+  `Goal: 3000`
 - `Backups`: a folder of daily copies, and any versions you chose to keep
 
 A book can also be a single `.md` file with all its chapters in it. The same
 files then sit beside it, with its name in front: `Small Hours Journal.md`.
 Its backups go in a folder called `Nova Backups`.
 
-The place you stopped, the goal, the byline, the cover and the window's size are
-in the resource fork of the `.nova` file, or of the single `.md` file. Losing the
-resource fork loses those settings, but none of the words.
+The place you stopped and the window's size are in the resource fork of the
+`.nova` file, or of the single `.md` file, with a copy of the settings and the
+book's word count. Losing the resource fork loses your place, but none of the
+words. If another program changes a book's files, the Library counts its words
+again.
 
 ## The text
 

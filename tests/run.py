@@ -57,6 +57,11 @@ with tempfile.TemporaryDirectory() as W:
     if r.returncode:
         fail('typing: ' + r.stderr.decode(errors='replace')[:600])
 
+    # Read Aloud: the words given to the voice
+    r = subprocess.run([W + '/classic', 'aloud'], capture_output=True, env=env)
+    if r.returncode:
+        fail('reading aloud: ' + r.stderr.decode(errors='replace')[:600])
+
     books = sorted(glob.glob(H + '/books/*.md'))
     for b in books:
         n = os.path.basename(b); want = H + '/books/saved/' + n
@@ -151,7 +156,7 @@ int main(int argc, char **argv)
     for n in names:
         out = subprocess.check_output([W.encode() + b'/classic', b'name', n[0].encode('mac_roman')], env=env)
         got = out.decode('mac_roman').strip('\n').split('|')
-        if got != n[1:]:
+        if got[:3] != n[1:]:
             fail('names for %s: %s' % (n[0], got))
     # the shared front and back pages (the classic, 2026-12-21): pages/Shared Pages.md
     # read, written, renamed and put round a book is pages/expected.txt
@@ -574,5 +579,52 @@ int main(int argc, char **argv)
         elif not same and (not os.path.exists(want) or open(want, 'rb').read() != got):
             fail(n + ': written as a NEO book, it came back differently')
         kept += 1
-print('shared books, classic: ' + ('%d failed' % bad if bad else '%d sample pages, %d books, %d scripts, %d Final Draft files, %d manuscripts, %d made into Word, %d NEO books, %d written for NEO and %d names right' % (len(samples), len(books), len(scripts), len(fdxs), len(mss), len(words), len(neos), kept, len(names))))
+    # a book's settings file (settings/cases.json): read, changed, and written by settings.c
+    sets = []
+    if os.path.exists(H + '/settings/cases.json'):
+        sets = json.load(open(H + '/settings/cases.json', encoding='utf-8'))['cases']
+    subprocess.check_call([os.environ.get('CC', 'cc'), '-std=gnu99', '-g', '-w', '-funsigned-char',
+        '-fsanitize=address,undefined', '-fno-sanitize=alignment', '-I' + L + '/inc', '-I' + R + '/src',
+        '-include', L + '/inc/stub.h', '-o', W + '/set', H + '/setmain.c', L + '/stubs.c', R + '/src/settings.c', R + '/src/letters.c'])
+    if sets:
+        for n, want in json.load(open(H + '/settings/cases.json', encoding='utf-8'))['names']:
+            got = subprocess.check_output([W.encode() + b'/classic', b'name', n.encode('mac_roman')], env=env).decode('mac_roman').strip('\n').split('|')[3]
+            if got != want:
+                fail('settings, the name for %s: %s' % (n, got))
+    KEYS = {'Goal': 'goal', 'Cover colour': 'colour', 'Cover design': 'design', 'Shared pages': 'noPages', 'Byline': 'byline',
+            'Header name': 'headName', 'Header title': 'headTitle', 'One front matter': 'oneFront'}
+    def roman(t):
+        return b''.join(c.encode('mac_roman') if c.encode('mac_roman', 'ignore') else b'&#x%X;' % ord(c) for c in t)
+    def fits(t):                        # what Nova shows of a long one: 63 bytes, no code cut
+        o = b''
+        for c in t:
+            if len(o + roman(c)) > 63: break
+            o += roman(c)
+        return o
+    def said(k, v):
+        if k == 'Shared pages': return str(int(not v))
+        return fits(v).hex() if isinstance(v, str) else str(int(v))
+    for c in sets:
+        raw = bytes.fromhex(c['fileHex']) if 'fileHex' in c else None if c.get('file') is None else c['file'].encode('utf-8')
+        q = ['series %d' % (c.get('kind') == 'series'), 'file ' + ('-' if raw is None else raw.hex())]
+        for k, v in c['old'].items():
+            q += ['old note ' + x for x in v[-32:]] if k == 'Dismissed note' else ['old %s %s' % (KEYS[k], said(k, v))]
+        q.append('read')
+        for k, v in c.get('change', {}).items():
+            if k == 'dismiss': q += ['change note ' + x for x in ([v] if isinstance(v, str) else v)]
+            else: q.append('change %s %s' % (KEYS[k], said(k, v)))
+        r = subprocess.run([W + '/set'], input='\n'.join(q).encode() + b'\n', capture_output=True, env=env)
+        if r.returncode:
+            fail('settings, ' + c['name'] + ': ' + r.stderr.decode(errors='replace')[:600]); continue
+        want = {k: '0' for k in KEYS.values()}; want.update(byline='', headName='', headTitle='')
+        want.update({KEYS[k]: said(k, v) for k, v in c['read'].items() if k in KEYS})
+        head, tail = re.match(rb'(.*?\n)(written .*|same)\Z', r.stdout, re.S).groups()
+        got = [l.split(' ', 1) for l in head.decode().splitlines()]
+        if {k: v for k, v in got if k != 'note'} != want or [v for k, v in got if k == 'note'] != c['read'].get('Dismissed note', [])[-32:]:
+            fail('settings, ' + c['name'] + ': read as ' + head.decode())
+        got = raw if tail == b'same' else tail[8:]
+        want = c.get('written'); want = None if want is None else want.encode('utf-8')
+        if got != want:
+            fail('settings, ' + c['name'] + ': written %r, not %r' % (got, want))
+print('shared books, classic: ' + ('%d failed' % bad if bad else '%d sample pages, %d books, %d scripts, %d Final Draft files, %d manuscripts, %d made into Word, %d NEO books, %d written for NEO, %d settings files and %d names right' % (len(samples), len(books), len(scripts), len(fdxs), len(mss), len(words), len(neos), kept, len(sets), len(names))))
 sys.exit(bad > 0)

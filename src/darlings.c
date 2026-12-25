@@ -434,12 +434,20 @@ static long FindSpot(Darl *d)
     return -1;
 }
 
-/* The end of d's chapter, else of the book. */
+/* The end of d's chapter, else of the book; where: its name for the alert,
+   a chapter's in quotation marks. */
 static long FallbackSpot(Darl *d, Str255 where)
 {
     long cs, ce;
-    if (HomeChapter(d, &cs, &ce, where))
+    if (HomeChapter(d, &cs, &ce, where)) {
+        if (where[0] > 253)
+            where[0] = 253;
+        memmove(where + 2, where + 1, where[0]);
+        where[1] = 0xD2;
+        where[0] += 2;
+        where[where[0]] = 0xD3;
         return ce;
+    }
     PStrFromC(where, "the book");
     return bookB;
 }

@@ -6,7 +6,7 @@ Nova began with two sparks: Sean Malseed of Action Retro, who uses AI to build n
 
 <!-- Your books on shelves: open, arrange, colour, and sort them. -->
 
-Nova opens on your Library: your books, standing on shelves. Each cover shows the book’s title, with its words underneath. If you’ve set a word goal, a bar shows how close you are.
+Nova opens on your Library: your books, standing on shelves. Each cover shows the book’s title, with its words underneath. If you’ve set a word goal, a bar shows how close you are. If you change a book’s files in another program, the Library counts its words again.
 
 - **To start a book**, click **+ New Book** on a shelf, or choose File > New Book (Command-N). Give it a name, and it opens on a fresh page.
 - **To open a book**, double-click its cover, or select it and press Return.
@@ -80,7 +80,7 @@ Replacing a word keeps its capitals. Say you’re changing Ada to Mara: “Ada�
 
 ## Reading Aloud
 
-Hearing your words is a good way to catch what your eyes slide past. **Edit > Read Aloud** (Command-Shift-U) reads on from the sentence the cursor is in, selecting each sentence as it goes. Select some words first and it reads just those. It skips Markdown marks, placeholders, and notes.
+Hearing your words is a good way to catch what your eyes slide past. **Edit > Read Aloud** (Command-Shift-U) reads on from the sentence the cursor is in, selecting each sentence as it goes. Select some words first and it reads just those. It skips Markdown marks, placeholders, notes, and footnotes. To hear a footnote, open it and select its words.
 
 To stop, press any key or click. The cursor stays at the sentence it reached, so you can carry on from there.
 
@@ -428,6 +428,7 @@ A book’s folder holds:
 - Notes.md, Journal.md, Darlings.md, and Cards.md, if you’ve used them
 - Words.md, the words you taught it with Learn for Book
 - Statistics.csv, the words and minutes for each day
+- Settings.txt, the book’s word goal, cover, byline, and header, once you’ve set any of them
 - Backups, the daily copies and the versions you kept
 
 A book can also be a single Markdown file. Then these sit beside it, with the book’s name in front, and its copies go in a folder called “Nova Backups”.

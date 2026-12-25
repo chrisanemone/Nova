@@ -60,6 +60,9 @@ typedef struct {
     short   colour;         /* 0: by its title; 1-12: one of kColours */
     long    design;         /* its cover's design (covers.c); 0: plain */
     Boolean noPages;        /* goes out without the shared pages (pages.c) */
+    struct { long goal, colour, design; Boolean noPages; } was;     /* as read, or last stored */
+    FileMark mark;          /* its files now */
+    Boolean recount;        /* they've changed since words: count again */
     short   countAt;        /* counting it: the next file, by index */
     long    countSoFar;
     long    parent;         /* the folder it is in: a shelf's, or a series' */
@@ -92,6 +95,7 @@ static struct {
     Boolean     prefKnown;
     unsigned long prefVol;
     long        prefDir;
+    unsigned long shown;        /* when the window opened, until it comes to the front */
 } lib = { NULL, NULL, 0, 0, false, NULL, 0, NULL, 0, NULL, 0, 0, 0, 0, 0, -1, 0, false, 0, 0 };
 
 /* ---------------------------------------------------------------- preferences */
@@ -226,35 +230,110 @@ static Boolean EndsWith(ConstStr255Param s, const char *tail)
     return true;
 }
 
-/* The book's words and goal, as its last save left them ('FOwc'). */
+/* ---- the files a book's words were counted in ---- */
+
+/* As they are now. folder: a book folder's chapters; else the one file. */
+void MarkFiles(FSSpec *book, Boolean folder, FileMark *m)
+{
+    CInfoPBRec pb;
+    Str63 name;
+    long num;
+    short i;
+
+    m->n = m->size = m->date = 0;
+    for (i = folder ? 1 : 0; ; i++) {
+        memset(&pb, 0, sizeof(pb));
+        if (!folder)
+            memcpy(name, book->name, book->name[0] + 1);
+        pb.hFileInfo.ioNamePtr = name;
+        pb.hFileInfo.ioVRefNum = book->vRefNum;
+        pb.hFileInfo.ioDirID = book->parID;
+        pb.hFileInfo.ioFDirIndex = i;
+        if (PBGetCatInfoSync(&pb) != noErr) {
+            if (!folder)
+                m->n = -1;
+            return;
+        }
+        if (!folder) {
+            m->n = 1;
+            m->size = pb.hFileInfo.ioFlLgLen;
+            return;
+        }
+        if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterName(name, &num)) {
+            m->n++;
+            m->size += pb.hFileInfo.ioFlLgLen;
+            m->date += pb.hFileInfo.ioFlMdDat;
+        }
+    }
+}
+
+/* Out of, and into, the resource file that is open now, beside the words. */
+void MarkGet(FileMark *m)
+{
+    Handle h = Get1Resource(kMarkType, 128);
+    m->n = -1;
+    if (h && GetHandleSize(h) >= (long)sizeof(FileMark))
+        *m = *(FileMark *)*h;
+}
+
+void MarkPut(const FileMark *m)
+{
+    Handle h = Get1Resource(kMarkType, 128);
+    if (h) {
+        RemoveResource(h);
+        DisposeHandle(h);
+    }
+    if (m->n >= 0 && PtrToHand(m, &h, sizeof(FileMark)) == noErr) {
+        AddResource(h, kMarkType, 128, "\p");
+        WriteResource(h);
+    }
+}
+
+Boolean MarkSame(const FileMark *a, const FileMark *b)
+{
+    return a->n >= 0 && a->n == b->n && a->size == b->size && a->date == b->date;
+}
+
+/* The book's words, as its last save left them ('FOwc'), and its settings. */
+static void SetsShown(LBook *b)
+{
+    b->was.goal = b->goal;
+    b->was.colour = b->colour;
+    b->was.design = b->design;
+    b->was.noPages = b->noPages;
+}
+
+static Boolean ScriptDir(LBook *b);
+
 static void ReadCount(LBook *b)
 {
     short rf;
     Handle h;
+    BookSet s;
+    FileMark m;
+
     b->words = -1;
-    b->goal = 0;
-    b->colour = 0;
-    b->noPages = false;
-    b->design = 0;
+    m.n = -1;
+    memset(&s, 0, sizeof(s));
     SetResLoad(true);
     rf = FSpOpenResFile(&b->spec, fsRdPerm);
-    if (rf == -1)
-        return;
-    h = Get1Resource(kCountType, 128);
-    if (h && GetHandleSize(h) >= 2 * (long)sizeof(long)) {
-        b->words = ((long *)*h)[0];
-        b->goal = ((long *)*h)[1];
-        if (GetHandleSize(h) >= 3 * (long)sizeof(long))
-            b->colour = (short)((long *)*h)[2];
-        if (GetHandleSize(h) >= 4 * (long)sizeof(long))
-            b->noPages = ((long *)*h)[3] != 0;
-        if (GetHandleSize(h) >= kCountN * (long)sizeof(long))
-            b->design = ((long *)*h)[4];
-        if (b->colour < 0 || b->colour > kColours)
-            b->colour = 0;
+    if (rf != -1) {
+        h = Get1Resource(kCountType, 128);
+        if (h && GetHandleSize(h) >= 2 * (long)sizeof(long))
+            b->words = ((long *)*h)[0];
+        SetFromCount(&s);
+        MarkGet(&m);
+        CloseResFile(rf);
+        UseResFile(g.appResFile);
     }
-    CloseResFile(rf);
-    UseResFile(g.appResFile);
+    MarkFiles(&b->spec, b->folder && !ScriptDir(b), &b->mark);
+    b->recount = b->words < 0 || !MarkSame(&b->mark, &m);
+    SetLoad(&b->spec, b->folder != 0, false, &s);
+    b->goal = s.goal;
+    b->colour = (short)s.colour;
+    b->design = s.design;
+    b->noPages = s.noPages;
+    SetsShown(b);
 }
 
 static LBook *AddTo(LBook **arr, short *n, short shelf)
@@ -558,19 +637,9 @@ short SeriesBooks(FSSpec *f, BookVol **out)
    omnibus writes it too): at 1 its word goal, at 3 no shared pages */
 static long SeriesSetting(FSSpec *f, short at)
 {
-    short rf;
-    long v = 0;
-    Handle h;
-    SetResLoad(true);
-    rf = FSpOpenResFile(f, fsRdPerm);
-    if (rf == -1)
-        return 0;
-    h = Get1Resource(kCountType, 128);
-    if (h && GetHandleSize(h) >= (at + 1) * (long)sizeof(long))
-        v = ((long *)*h)[at];
-    CloseResFile(rf);
-    UseResFile(g.appResFile);
-    return v > 0 ? v : 0;
+    BookSet s;
+    SetAll(f, true, IsSeriesFile(f), &s);
+    return at == 1 ? s.goal : at == 3 ? s.noPages : 0;
 }
 
 static void SetSeriesSetting(FSSpec *f, short at, long value)
@@ -579,8 +648,22 @@ static void SetSeriesSetting(FSSpec *f, short at, long value)
     long v[kCountN] = { -1, 0, 0, 0, 0 };
     Handle h;
     FInfo fi, now;
+    BookSet s, t;
+    Boolean series = IsSeriesFile(f);
+    OSErr err;
     if (FSpGetFInfo(f, &fi) != noErr)
         return;
+    SetAll(f, true, series, &s);        /* the settings file, then the fork */
+    t = s;
+    if (at == 1)
+        t.goal = value;
+    else if (at == 3)
+        t.noPages = value != 0;
+    else if (at == 4)
+        t.design = value;
+    err = SetStore(f, true, series, &s, &t);
+    if (err)
+        SetFailed(err);
     FSpCreateResFile(f, kCreator, kSeriesType, smSystemScript);
     if (FSpGetFInfo(f, &now) == noErr && now.fdType != fi.fdType) {
         now.fdType = fi.fdType;
@@ -618,18 +701,9 @@ static void SetSeriesGoal(FSSpec *f, long goal)
 
 short SeriesFront(FSSpec *f)
 {
-    short rf, v = 0;
-    Handle h;
-    SetResLoad(true);
-    rf = FSpOpenResFile(f, fsRdPerm);
-    if (rf == -1)
-        return 0;
-    h = Get1Resource(kFrontType, 128);
-    if (h && GetHandleSize(h) >= (long)sizeof(short))
-        v = *(short *)*h;
-    CloseResFile(rf);
-    UseResFile(g.appResFile);
-    return v;
+    BookSet s;
+    SetAll(f, true, true, &s);
+    return s.oneFront;
 }
 
 static void SetSeriesFront(FSSpec *f, short v)
@@ -637,8 +711,16 @@ static void SetSeriesFront(FSSpec *f, short v)
     short rf;
     Handle h;
     FInfo fi;
+    BookSet s, t;
+    OSErr err;
     if (FSpGetFInfo(f, &fi) != noErr)
         return;
+    SetAll(f, true, true, &s);
+    t = s;
+    t.oneFront = v != 0;
+    err = SetStore(f, true, true, &s, &t);
+    if (err)
+        SetFailed(err);
     FSpCreateResFile(f, kCreator, kSeriesType, smSystemScript);
     {                                   /* making the fork resets the type */
         FInfo now;
@@ -870,15 +952,19 @@ static void SortBooks(short first, short n, ConstStr255Param shelf)
     }
 }
 
-/* A book's words as already counted here, if they were. */
-static long OldWords(LBook *old, short n, LBook *b)
+/* b's words as already counted here, if they were, and in the same files. */
+static void OldWords(LBook *old, short n, LBook *b)
 {
     short i;
     for (i = 0; i < n; i++)
         if (old[i].spec.vRefNum == b->spec.vRefNum && old[i].spec.parID == b->spec.parID &&
-            EqualString(old[i].spec.name, b->spec.name, true, true))
-            return old[i].words;
-    return -1;
+            EqualString(old[i].spec.name, b->spec.name, true, true)) {
+            if (!old[i].recount && old[i].words >= 0 && MarkSame(&old[i].mark, &b->mark)) {
+                b->words = old[i].words;
+                b->recount = false;
+            }
+            return;
+        }
 }
 
 /* Reads the whole library again, keeping counts already made. */
@@ -963,8 +1049,8 @@ static void Scan(void)
     for (j = 0; j < lib.nm; j++) {
         LBook *b = &lib.m[j];
         ReadCount(b);
-        if (b->words < 0)
-            b->words = OldWords(oldM, oldNM, b);
+        if (b->recount)
+            OldWords(oldM, oldNM, b);
     }
     lib.sel = -1;
     for (j = 0; j < lib.nb; j++) {
@@ -973,8 +1059,8 @@ static void Scan(void)
             SumSeries(j);
         } else {
             ReadCount(b);
-            if (b->words < 0)
-                b->words = OldWords(old, oldN, b);
+            if (b->recount)
+                OldWords(old, oldN, b);
         }
         if (selName[0] && b->spec.parID == selFolder &&
             EqualString(selName, b->spec.name, true, true))
@@ -1604,6 +1690,7 @@ void LibraryShow(void)
     lib.sel = -1;
     SetWatch();
     Scan();
+    lib.shown = TickCount();
     Arrange();
     UpdateBar();
     InitCursor();
@@ -1664,7 +1751,10 @@ void LibraryActivate(Boolean on)
         HiliteControl(lib.bar, on ? 0 : 255);
     DrawGrow(lib.w);
     if (on) {
-        Scan();
+        /* (not when it has only just opened, and read everything) */
+        if (lib.shown == 0 || TickCount() - lib.shown > 120)
+            Scan();
+        lib.shown = 0;
         Arrange();
         UpdateBar();
         InvalRect(&lib.w->portRect);
@@ -1743,9 +1833,10 @@ static void Select(short j)
 
 static void ShowSeries(short j);
 
-#define kNTails 6
+#define kNTails 7
 static const char *const tails[kNTails] = { " Darlings.md", " Cards.md", " Words.md",
-                                             " Statistics.csv", " Journal.md", " Notes.md" };
+                                             " Statistics.csv", " Journal.md", " Notes.md",
+                                             " Settings.txt" };
 
 static short OpenIndex(LBook *b);
 
@@ -2419,7 +2510,25 @@ static void SaveCountOf(LBook *b)
     Handle h;
     long v[kCountN];
     FInfo fi;
+    BookSet s, t;
+    OSErr err;
 
+    /* the settings file: what was shown, and what has changed since */
+    SetAll(&b->spec, b->folder != 0, false, &s);
+    s.goal = b->was.goal;
+    s.colour = b->was.colour;
+    s.design = b->was.design;
+    s.noPages = b->was.noPages;
+    t = s;
+    t.goal = b->goal;
+    t.colour = b->colour;
+    t.design = b->design;
+    t.noPages = b->noPages;
+    err = SetStore(&b->spec, b->folder != 0, false, &s, &t);
+    if (err)
+        SetFailed(err);
+    else
+        SetsShown(b);
     if (open >= 0) {
         BookPeek(open)->bookGoal = b->goal;
         BookPeek(open)->bookColour = b->colour;
@@ -2456,6 +2565,11 @@ static void SaveCountOf(LBook *b)
     if (PtrToHand(v, &h, sizeof(v)) == noErr) {
         AddResource(h, kCountType, 128, "\p");
         WriteResource(h);
+    }
+    /* an open book's words may never be saved: no files have them */
+    if (open >= 0 && BookPeek(open)->dirty) {
+        FileMark none = { -1, 0, 0 };
+        MarkPut(&none);
     }
     CloseResFile(rf);
     UseResFile(g.appResFile);
@@ -3119,6 +3233,18 @@ static void GetInfo(short j)
 
     if (!drawUPP)
         drawUPP = NewUserItemUPP(DrawInfoItem);
+    {                                   /* as they are now: another program may have changed them */
+        long words = b->words, sofar = b->countSoFar;
+        short at = b->countAt;
+        Boolean recount = b->recount;
+        FileMark m = b->mark;
+        ReadCount(b);
+        b->words = words;               /* (its count as it was going) */
+        b->countSoFar = sofar;
+        b->countAt = at;
+        b->recount = recount;
+        b->mark = m;
+    }
     infoBook = j;
     infoColour = b->colour;
     infoDesign = b->design;
@@ -4666,6 +4792,42 @@ static long CountFile(short vRef, long dir, ConstStr255Param name)
     return w;
 }
 
+/* Book b has just been counted: kept in its file, or it would be counted
+   again each time. (On a locked disk, until Nova quits.) */
+static void Counted(LBook *b)
+{
+    short rf;
+    long v[kCountN] = { 0, 0, 0, 0, 0 };
+    Handle h;
+    FInfo fi, now;
+
+    b->recount = false;
+    if (FSpGetFInfo(&b->spec, &fi) != noErr)
+        return;
+    FSpCreateResFile(&b->spec, fi.fdCreator, fi.fdType, smSystemScript);
+    if (FSpGetFInfo(&b->spec, &now) == noErr &&
+        (now.fdType != fi.fdType || now.fdCreator != fi.fdCreator))
+        FSpSetFInfo(&b->spec, &fi);     /* (making the fork may reset it) */
+    rf = FSpOpenResFile(&b->spec, fsRdWrPerm);
+    if (rf == -1)
+        return;
+    h = Get1Resource(kCountType, 128);
+    if (h) {                            /* the rest stays as it is */
+        long n = GetHandleSize(h);
+        memcpy(v, *h, n < (long)sizeof(v) ? n : (long)sizeof(v));
+        RemoveResource(h);
+        DisposeHandle(h);
+    }
+    v[0] = b->words;
+    if (PtrToHand(v, &h, sizeof(v)) == noErr) {
+        AddResource(h, kCountType, 128, "\p");
+        WriteResource(h);
+    }
+    MarkPut(&b->mark);
+    CloseResFile(rf);
+    UseResFile(g.appResFile);
+}
+
 /* One step of counting book b: a chapter file, or a single file. True
    when it has its count. */
 static Boolean CountStep(LBook *b)
@@ -4675,6 +4837,7 @@ static Boolean CountStep(LBook *b)
     long num;
     if (!b->folder || ScriptDir(b)) {
         b->words = CountFile(b->spec.vRefNum, b->spec.parID, b->spec.name);
+        Counted(b);
         return true;
     }
     memset(&pb, 0, sizeof(pb));
@@ -4684,6 +4847,7 @@ static Boolean CountStep(LBook *b)
     pb.hFileInfo.ioFDirIndex = ++b->countAt;
     if (PBGetCatInfoSync(&pb) != noErr) {
         b->words = b->countSoFar;       /* done */
+        Counted(b);
         return true;
     }
     if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterName(name, &num))
@@ -4704,7 +4868,8 @@ static void DrawOne(short j)
     SetPort(save);
 }
 
-/* One step of counting a book Nova hasn't saved yet: one chapter file. */
+/* One step of counting a book whose words aren't known, or whose files
+   have changed since they were: one chapter file. */
 void LibraryIdle(void)
 {
     short j;
@@ -4712,7 +4877,7 @@ void LibraryIdle(void)
         return;
     for (j = 0; j < lib.nb; j++) {
         LBook *b = &lib.b[j];
-        if (b->words >= 0 || b->series)
+        if (!b->recount || b->series)
             continue;
         if (CountStep(b))
             DrawOne(j);
@@ -4720,7 +4885,7 @@ void LibraryIdle(void)
     }
     for (j = 0; j < lib.nm; j++) {
         LBook *b = &lib.m[j];
-        if (b->words >= 0)
+        if (!b->recount)
             continue;
         if (CountStep(b) && b->owner >= 0 && b->owner < lib.nb) {
             SumSeries(b->owner);
@@ -4736,10 +4901,10 @@ Boolean LibraryBusy(void)
     if (!lib.w)
         return false;
     for (j = 0; j < lib.nb; j++)
-        if (lib.b[j].words < 0 && !lib.b[j].series)
+        if (lib.b[j].recount && !lib.b[j].series)
             return true;
     for (j = 0; j < lib.nm; j++)
-        if (lib.m[j].words < 0)
+        if (lib.m[j].recount)
             return true;
     return false;
 }

@@ -5,7 +5,8 @@
    those. Command-Shift-U again, any other key or a click stops it, and the
    caret is left at the start of the sentence it reached, so the next Read
    Aloud carries on from there. Only the words are read: Markdown's marks,
-   placeholders, card notes and a script's boneyard are skipped. */
+   placeholders, footnotes (unless the words selected are inside one), card
+   notes and a script's boneyard are skipped. */
 
 #include <Gestalt.h>
 #include <SpeechSynthesis.h>
@@ -53,13 +54,30 @@ Boolean ReadingAloud(void)
 
 static long SentenceEnd(long from);
 
+/* The footnote [a, b) is all inside, by its "^" in the buffer; -1: none */
+static long inFoot = -1;
+
+static long FootAround(long a, long b)
+{
+    long s = ParaStart(a);
+    ParaInfo *pi;
+    short f;
+    if (b <= a)
+        return -1;
+    pi = GetPara(s, ParaEnd(s));
+    for (f = 0; f < pi->nFoot; f++)
+        if (a >= s + pi->footA[f] && b <= s + pi->footB[f] + 1)
+            return s + pi->footA[f];
+    return -1;
+}
+
 /* sp and map for the paragraph that starts at s, from offset from on (s:
    all of it) */
 static void Gather(long s, long from)
 {
     long e = ParaEnd(s), i, n;
     ParaInfo *pi = GetPara(s, e);
-    short note = 0;
+    short note = 0, foot = 0;
 
     pStart = s;
     paraVer = g.editCount;
@@ -74,6 +92,14 @@ static void Gather(long s, long from)
         note++;
     for (; i < n && nSp < kParaMax; i++) {
         unsigned char c = pi->ch[i], st = pi->st[i];
+        while (foot < pi->nFoot && pi->footB[foot] < i)
+            foot++;
+        if (foot < pi->nFoot && i >= pi->footA[foot] && s + pi->footA[foot] != inFoot) {
+            i = pi->footB[foot];        /* nor is a footnote, open or shut, */
+            while (note < pi->nNotes && pi->noteB[note] < i)
+                note++;                 /* or a placeholder in it */
+            continue;
+        }
         if (note < pi->nNotes && i >= pi->noteA[note] - ((pi->noteCut[note] & 1) ? 0 : 2)) {
             i = pi->noteB[note] + ((pi->noteCut[note] & 2) ? -1 : 1);
             note++;
@@ -300,6 +326,7 @@ void ReadAloud(void)
     }
     from = g.selStart;
     to = g.selEnd > g.selStart ? g.selEnd : BufLen() + 1;
+    inFoot = FootAround(from, g.selEnd);
     Gather(ParaStart(from), 0);
     while (pMore >= 0 && from >= pMore)
         Gather(pStart, pMore);

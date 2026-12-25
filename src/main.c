@@ -1082,8 +1082,19 @@ static pascal Boolean OpenFilter(CInfoPBPtr pb, void *data)
     (void)data;
     if (pb->hFileInfo.ioFlAttrib & ioDirMask)
         return false;
-    {                                   /* a book's Statistics.csv: not a book */
+    {                                   /* a book's Statistics.csv or Settings.txt: not a book */
         const unsigned char *n = pb->hFileInfo.ioNamePtr;
+        static const unsigned char set[] = "\p Settings.txt";
+        if (EqualString(n, "\pSettings.txt", false, true))
+            return true;
+        if (n[0] > set[0]) {            /* one beside its book */
+            Str31 end;
+            memcpy(end + 1, n + 1 + n[0] - set[0], set[0]);
+            end[0] = set[0];
+            if (EqualString(end, set, false, true) &&
+                IsCompanion(pb->hFileInfo.ioVRefNum, pb->hFileInfo.ioFlParID, n))
+                return true;
+        }
         if (n[0] > 4 && n[n[0] - 3] == '.' && (n[n[0] - 2] | 0x20) == 'c' &&
             (n[n[0] - 1] | 0x20) == 's' && (n[n[0]] | 0x20) == 'v')
             return true;

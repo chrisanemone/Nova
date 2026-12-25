@@ -870,8 +870,10 @@ static OSErr VolSaveEnd(void)
         if (FSpRename(RSpec(), fname) == noErr)
             FSMakeFSSpec(vRef, dir, fname, RSpec());
     }
-    if (!rSpec)
-        WriteState(&g.spec);            /* an omnibus' books: omnibus.c */
+    if (!rSpec) {                       /* an omnibus' books: omnibus.c */
+        MarkFiles(&g.spec, true, &g.mark);
+        WriteState(&g.spec);
+    }
     FlushVol(NULL, vRef);
 
     BookForget();

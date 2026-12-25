@@ -43,6 +43,7 @@
 #define kMsType     'FOms'      /* a book's manuscript details (MsBook) */
 #define kRideType   'FOrd'      /* notes dismissed from under the writing */
 #define kCountN     5           /* the longs in a 'FOwc': words, goal, colour, no shared pages, design */
+#define kMarkType   'FOcm'      /* the files those words were counted in (FileMark) */
 #define kCountType  'FOwc'      /* a book's words, word goal and cover colour, for the library */
 #define kMaxDismissed 32
 
@@ -234,6 +235,16 @@ typedef struct {
     Str63   byline, headName, headTitle;
 } MsBook;
 
+#include "settings.h"
+
+/* A book's text files as they were when its words were counted:
+   another program may have changed them since (count: library.c) */
+typedef struct {
+    long    n, size, date;  /* how many, their sizes and their dates added up;
+                               n is -1: not known. A single file's date is 0:
+                               writing its words into it changes that */
+} FileMark;
+
 /* ---- application state ----
 
    Everything before fontNum belongs to one book: g holds the book whose
@@ -331,6 +342,10 @@ typedef struct {
     long            bookNoPages;    /* goes out without the shared pages (pages.c) */
     unsigned long   dismissed[kMaxDismissed];   /* notes put away (ride.c) */
     short           nDismissed;
+    BookSet         setWas;         /* its settings as read or last stored (setfile.c) */
+    FileMark        mark;           /* its files as last read or saved */
+    Boolean         setKept;        /* its settings file has them */
+    Boolean         setWarned;      /* said that they couldn't be stored */
     Boolean         autosaveWarned;
     long            words;
     Boolean         wordsDirty;
@@ -561,6 +576,21 @@ void    NoteMessage(const char *msg);       /* main.c */
 void    UpdateWindowNow(WindowPtr w);       /* main.c */
 void    ShowNear(long pos, short px);       /* view.c */
 OSErr   CopyFile(FSSpec *f, short vRef, long dir, ConstStr255Param name);
+
+void    MarkFiles(FSSpec *book, Boolean folder, FileMark *m);
+void    MarkGet(FileMark *m);
+void    MarkPut(const FileMark *m);
+Boolean MarkSame(const FileMark *a, const FileMark *b);
+
+/* setfile.c: a book's settings file */
+void    SetFromCount(BookSet *s);
+void    SetFromFork(BookSet *s);
+void    SetLoad(FSSpec *book, Boolean plain, Boolean series, BookSet *s);
+void    SetAll(FSSpec *book, Boolean plain, Boolean series, BookSet *s);
+OSErr   SetStore(FSSpec *book, Boolean plain, Boolean series, const BookSet *was, const BookSet *now);
+void    SetFailed(OSErr err);
+void    SetOpened(FSSpec *book, BookSet *s);
+void    SetKeep(void);
 Boolean LibraryFolder(short *vRef, long *dir);
 /* library.c */
 Boolean GetLibraryPrefs(unsigned long *vol, long *dir);
@@ -755,6 +785,7 @@ OSErr   WrErr(void);
 OSErr   MakeTemp(FSSpec *target, FSSpec *tmp);
 OSErr   SwapFile(FSSpec *tmp, FSSpec *f);
 OSErr   StoreFile(FSSpec *f, const unsigned char *data, long n);
+OSErr   StoreBytes(FSSpec *f, const unsigned char *u, long k);
 void    CutName(Str63 dst, ConstStr255Param base, short keep, const char *suffix);
 void    CompanionName(ConstStr255Param book, const char *tail, Boolean old, Str63 out);
 OSErr   Companion(FSSpec *book, const char *tail, FSSpec *f);

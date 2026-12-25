@@ -52,6 +52,7 @@ add_application(Nova
     src/loose.c
     src/library.c
     src/covers.c
+    src/settings.c src/setfile.c
     src/full.c
     src/progress.c
     src/history.c

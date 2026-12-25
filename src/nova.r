@@ -791,7 +791,7 @@ resource 'DITL' (151) {
 	{
 		{ 88, 270, 108, 340 }, Button { enabled, "OK" };
 		{ 12, 72, 76, 340 }, StaticText { disabled,
-			"Its original spot has changed, so the passage was put back at the end of \0xD2^0\0xD3." }
+			"Its original spot has changed, so the passage was put back at the end of ^0." }
 	}
 };
 

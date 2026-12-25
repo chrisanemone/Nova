@@ -99,25 +99,33 @@ Boolean OmniProtected(long pos, long delLen)
 
 /* Book i has been saved with words words: its cover shows them. Its
    goal and colour stay as they are. */
-/* Book i's words and goal as last saved, from its 'FOwc' */
+/* Book i's words as last saved, from its 'FOwc', and its goal */
 void OmniReadCount(short i)
 {
     BookVol *v = &g.vols[i];
     short rf;
     Handle h;
+    BookSet s;
+    FileMark m, now;
     v->words = -1;
-    v->goal = 0;
+    m.n = -1;
+    memset(&s, 0, sizeof(s));
     SetResLoad(true);
     rf = FSpOpenResFile(&v->spec, fsRdPerm);
-    if (rf == -1)
-        return;
-    h = Get1Resource(kCountType, 128);
-    if (h && GetHandleSize(h) >= 2 * (long)sizeof(long)) {
-        v->words = ((long *)*h)[0];
-        v->goal = ((long *)*h)[1];
+    if (rf != -1) {
+        h = Get1Resource(kCountType, 128);
+        if (h && GetHandleSize(h) >= 2 * (long)sizeof(long))
+            v->words = ((long *)*h)[0];
+        SetFromCount(&s);
+        MarkGet(&m);
+        CloseResFile(rf);
+        UseResFile(g.appResFile);
     }
-    CloseResFile(rf);
-    UseResFile(g.appResFile);
+    MarkFiles(&v->spec, v->folder, &now);
+    if (!MarkSame(&now, &m))
+        v->words = -1;                  /* changed elsewhere: counted again */
+    SetLoad(&v->spec, v->folder, false, &s);
+    v->goal = s.goal;
 }
 
 /* Its 'FOwc': words (-1: as it is) and goal (-1: as it is), keeping the
@@ -169,19 +177,41 @@ static void WriteCount(short i, long words, long goal)
         AddResource(h, kCountType, 128, "\p");
         WriteResource(h);
     }
+    if (words >= 0) {                   /* it has just been saved */
+        FileMark m;
+        MarkFiles(&v->spec, v->folder, &m);
+        MarkPut(&m);
+    }
     CloseResFile(rf);
     UseResFile(g.appResFile);
 }
 
 void OmniCounted(short i, long words)
 {
-    g.vols[i].words = words;
+    BookVol *v = &g.vols[i];
+    BookSet s;
+
+    v->words = words;
+    /* its settings go into their file, as when it's saved on its own (one
+       that can't be written is no matter: nothing has changed) */
+    SetAll(&v->spec, v->folder, false, &s);
+    SetStore(&v->spec, v->folder, false, &s, &s);
     WriteCount(i, words, -1);
 }
 
 void OmniSetGoal(short i, long goal)
 {
-    g.vols[i].goal = goal;
+    BookVol *v = &g.vols[i];
+    BookSet s, t;
+    OSErr err;
+
+    SetAll(&v->spec, v->folder, false, &s);
+    t = s;
+    t.goal = goal;
+    err = SetStore(&v->spec, v->folder, false, &s, &t);
+    if (err)
+        SetFailed(err);
+    v->goal = goal;
     WriteCount(i, -1, goal);
 }
 
