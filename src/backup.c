@@ -302,6 +302,9 @@ static void Prune(void)
     Str63 name, cut, mine, was;
     short i, rest;
 
+    if (bk.folder && BookFileGone(&bk.spec))
+        return;                 /* an old copy may have it: BookFileBack */
+
     DayName(bk.day - (kKeepDays - 1), cut);
     if (!bk.folder) {
         SingleName(bk.day, bk.spec.name, false, mine);
@@ -761,4 +764,58 @@ OSErr KeepOutside(FSSpec *f, Boolean folder, FileKnown *k)
     }
     *k = now;
     return noErr;
+}
+
+/* ---------------------------------------------------------------- a book file that has gone
+
+   A book folder's ".nova" file may be lost (left behind when the folder was
+   copied, say). LostBook still knows the book. What the file held is read
+   from the newest daily copy that has it, and the first save puts it back. */
+
+/* The newest copy of the lost file book */
+static Boolean OldBookFile(FSSpec *book, FSSpec *out)
+{
+    CInfoPBRec pb, in;
+    Str63 name, nm;
+    long bakDir;
+    short i, k;
+    unsigned long day, best = 0;
+
+    if (SubFolder(book->vRefNum, book->parID, kFolderBackups, false, &bakDir) != noErr)
+        return false;
+    for (i = 1; Info(book->vRefNum, bakDir, NULL, i, &pb, name) == noErr; i++) {
+        if (name[0] != 10 || !(pb.hFileInfo.ioFlAttrib & ioDirMask) ||
+            !(day = NameDay(name)) || day <= best)
+            continue;
+        for (k = 1; Info(book->vRefNum, pb.dirInfo.ioDrDirID, NULL, k, &in, nm) == noErr; k++)
+            if (!(in.hFileInfo.ioFlAttrib & ioDirMask) &&
+                (in.hFileInfo.ioFlFndrInfo.fdType == kBookType ||
+                 (nm[0] > 5 && !memcmp(nm + nm[0] - 4, ".nova", 5))) &&
+                FSMakeFSSpec(book->vRefNum, pb.dirInfo.ioDrDirID, nm, out) == noErr) {
+                best = day;
+                break;
+            }
+    }
+    return best != 0;
+}
+
+/* Opens the resource file of book's file to read it, or if the file has
+   gone, that of its newest copy: -1 if there's neither. */
+short OpenState(FSSpec *book)
+{
+    FSSpec old;
+    short rf = FSpOpenResFile(book, fsRdPerm);
+    if (rf == -1 && BookFileGone(book) && OldBookFile(book, &old))
+        rf = FSpOpenResFile(&old, fsRdPerm);
+    return rf;
+}
+
+/* Puts a book folder's file back if it has gone: its newest copy, or else a
+   new one. */
+void BookFileBack(FSSpec *book)
+{
+    FSSpec old;
+    if (BookFileGone(book) &&
+        !(OldBookFile(book, &old) && CopyFile(&old, book->vRefNum, book->parID, book->name) == noErr))
+        NewBookFile(book);
 }

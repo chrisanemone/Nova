@@ -111,7 +111,7 @@ void OmniReadCount(short i)
     m.n = -1;
     memset(&s, 0, sizeof(s));
     SetResLoad(true);
-    rf = FSpOpenResFile(&v->spec, fsRdPerm);
+    rf = OpenState(&v->spec);
     if (rf != -1) {
         h = Get1Resource(kCountType, 128);
         if (h && GetHandleSize(h) >= 2 * (long)sizeof(long))
@@ -141,6 +141,7 @@ static void WriteCount(short i, long words, long goal)
     c[0] = words;
     c[1] = goal;
     c[2] = c[3] = c[4] = 0;
+    BookFileBack(&v->spec);
     /* making the resource fork resets the file's type: keep it */
     if (FSpGetFInfo(&v->spec, &fi) != noErr)
         fi.fdType = 0;

@@ -433,6 +433,8 @@ A book’s folder holds:
 - Settings.txt, the book’s word goal, cover, byline, and header, once you’ve set any of them
 - Backups, the daily copies and the versions you kept
 
+If the book file goes missing, Nova still knows the book by its numbered chapters, as long as its Backups folder or Statistics.csv is there. The next time you save, it puts the file back from the book’s backups, or makes a new one.
+
 A book can also be a single Markdown file. Then these sit beside it, with the book’s name in front, and its copies go in a folder called “Nova Backups”.
 
 # Printing and Exporting

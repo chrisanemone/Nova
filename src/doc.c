@@ -789,7 +789,7 @@ static void ReadState(FSSpec *spec, DocState *st)
     memset(st, 0, sizeof(*st));
     memset(&s, 0, sizeof(s));
     SetResLoad(true);
-    rf = FSpOpenResFile(spec, fsRdPerm);
+    rf = OpenState(spec);
     if (rf == -1) {
         SetOpened(spec, &s);
         return;
@@ -1094,6 +1094,8 @@ void WriteState(FSSpec *spec)
     FInfo fi;
 
     SetKeep();                          /* its settings file: g.spec's, always */
+    if (BookFileGone(spec))
+        return;                         /* only a save puts it back (BookFileBack) */
     /* making the resource fork resets the file's type: keep a book file
        a book file */
     if (FSpGetFInfo(spec, &fi) != noErr)
@@ -1996,7 +1998,8 @@ Boolean DocOpen(FSSpec *given)
     short i;
     FSSpec book = *given, *spec = &book;
 
-    if (IsSeriesFile(given))            /* a series' file: its omnibus */
+    /* a series' file: its omnibus (one left in a book's folder: the book) */
+    if (IsSeriesFile(given) && !FindBookIn(given->vRefNum, given->parID, &book))
         return OmnibusOpen(given);
     if (IsFdxName(given->name))         /* Final Draft: a new script in the Library */
         return LibraryImportFdx(given);

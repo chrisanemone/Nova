@@ -685,6 +685,11 @@ Boolean LibraryHasSelection(void);
 void    LibraryIdle(void);
 Boolean LibraryBusy(void);
 Boolean IsChapterName(ConstStr255Param s, long *num);
+Boolean IsChapterFile(short vRef, long dir, ConstStr255Param s, long *num);
+OSErr   NewBookFile(FSSpec *book);
+Boolean BookFileGone(FSSpec *book);
+void    BookFileBack(FSSpec *book);                        /* backup.c */
+short   OpenState(FSSpec *book);
 /* loose.c */
 void    LooseForget(void);
 Boolean LooseLoad(void);

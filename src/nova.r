@@ -240,7 +240,7 @@ resource 'DLOG' (128, "About") {
 resource 'DITL' (128) {
 	{
 		{ 178, 250, 198, 320 }, Button { enabled, "OK" };
-		{ 12, 72, 28, 324 }, StaticText { disabled, "Nova 1.0.2" };
+		{ 12, 72, 28, 324 }, StaticText { disabled, "Nova 1.0.3" };
 		{ 144, 72, 170, 324 }, UserItem { disabled };
 		{ 12, 20, 44, 52 }, Icon { disabled, 1 };
 		{ 29, 72, 41, 324 }, UserItem { disabled };
@@ -847,9 +847,9 @@ resource 'FREF' (131) { 'fold', 1, "" };      /* book folders dropped on Nova */
 resource 'FREF' (132) { 'NOVs', 1, "" };      /* a series' file: its omnibus */
 
 resource 'vers' (1) {
-	0x01, 0x02, release, 0x00, verUS,
-	"1.0.2",
-	"1.0.2, a Markdown writer for the classic Mac"
+	0x01, 0x03, release, 0x00, verUS,
+	"1.0.3",
+	"1.0.3, a Markdown writer for the classic Mac"
 };
 
 /* ---------------------------------------------------------------- memory */

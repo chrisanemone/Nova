@@ -251,6 +251,8 @@ static OSErr GetInfo(short vRef, long dirID, ConstStr255Param name, short index,
     return PBGetCatInfoSync(pb);
 }
 
+static Boolean HasBookFile(short vRef, long dirID, FSSpec *book);
+
 /* "... .nova": a book file even if its type was lost on the way (copied
    through a modern Mac or a PC) */
 static Boolean HasNovaExt(ConstStr255Param n)
@@ -298,7 +300,69 @@ static void BookFileName(ConstStr255Param name, Str63 out)
     MakeName(out, name, 26, ".nova");
 }
 
+/* As IsChapterName, for a file in folder dir: not "01 The Harbour Notes.md"
+   beside "01 The Harbour.md", which was once opened as a book of its own */
+Boolean IsChapterFile(short vRef, long dir, ConstStr255Param s, long *num)
+{
+    return IsChapterName(s, num) && !IsCompanion(vRef, dir, s);
+}
+
+/* Is folder dirID a book whose ".nova" file has gone? It has numbered
+   chapters, no other book, and what only a book's own folder has: a Backups
+   folder or a Statistics.csv. *book is then where the file would be;
+   BookFileBack puts it there at the next save. A series of single files has
+   "<name> Statistics.csv" and "Nova Backups". Its ".omnibus" file is no sign:
+   the Library writes one in any folder that it takes for a series. */
+static Boolean LostBook(short vRef, long dirID, FSSpec *book)
+{
+    static const unsigned char *const own[] = { "\pDarlings.md", "\pCards.md", "\pWords.md",
+                                                "\pJournal.md", "\pNotes.md" };
+    CInfoPBRec pb;
+    Str63 name, file;
+    FSSpec x;
+    OSErr err;
+    short i, k;
+    long num;
+    Boolean chapters = false, sign = false, folders = false;
+
+    for (i = 1; GetInfo(vRef, dirID, NULL, i, &pb, name) == noErr; i++) {
+        if (pb.hFileInfo.ioFlAttrib & ioDirMask) {
+            if (EqualString(name, "\pBackups", false, true))
+                sign = true;
+            else
+                folders = true;
+        } else if (EqualString(name, "\pStatistics.csv", false, true)) {
+            sign = true;
+        } else if (IsChapterName(name, &num)) {
+            chapters = true;
+        } else if (BookExt(name) && !(name[0] > 6 && !memcmp(name + 1, ".Nova ", 6))) {
+            for (k = 0; k < 5 && !EqualString(name, own[k], false, true); k++)
+                ;
+            if (k == 5)
+                return false;           /* a book, or not a file of Nova's */
+        }
+    }
+    if (!chapters || !sign)
+        return false;
+    for (i = 1; folders && GetInfo(vRef, dirID, NULL, i, &pb, name) == noErr; i++)
+        if ((pb.hFileInfo.ioFlAttrib & ioDirMask) &&
+            (FindBookIn(vRef, pb.dirInfo.ioDrDirID, &x) ||
+             FindScriptIn(vRef, pb.dirInfo.ioDrDirID, name, &x)))
+            return false;
+    if (GetInfo(vRef, dirID, NULL, -1, &pb, name) != noErr)
+        return false;
+    BookFileName(name, file);
+    err = FSMakeFSSpec(vRef, dirID, file, book);
+    return err == noErr || err == fnfErr;
+}
+
+/* The book in folder dirID: its ".nova" file, there or not (LostBook) */
 Boolean FindBookIn(short vRef, long dirID, FSSpec *book)
+{
+    return HasBookFile(vRef, dirID, book) || LostBook(vRef, dirID, book);
+}
+
+static Boolean HasBookFile(short vRef, long dirID, FSSpec *book)
 {
     CInfoPBRec pb;
     Str63 name;
@@ -360,7 +424,7 @@ static long ListChapters(short vRef, long dirID, FileEnt **out, long *total, Boo
 
     *total = 0;
     for (i = 1; GetInfo(vRef, dirID, NULL, i, &pb, name) == noErr; i++) {
-        if ((pb.hFileInfo.ioFlAttrib & ioDirMask) || !IsChapterName(name, &num) ||
+        if ((pb.hFileInfo.ioFlAttrib & ioDirMask) || !IsChapterFile(vRef, dirID, name, &num) ||
             (noFront && num == 0))
             continue;
         if (n == cap) {
@@ -515,34 +579,45 @@ fail:
     return false;
 }
 
+OSErr NewBookFile(FSSpec *book)
+{
+    static const char note[] =
+        "This is a Nova book. Its chapters are the numbered Markdown files "
+        "in this folder, in the order of their numbers.\r";
+    long n = sizeof(note) - 1;
+    short ref;
+    OSErr err = FSpCreate(book, kCreator, kBookType, smSystemScript);
+    if (!err && FSpOpenDF(book, fsRdWrPerm, &ref) == noErr) {
+        FSWrite(ref, &n, note);
+        FSClose(ref);
+    }
+    return err;
+}
+
+/* Is book a book folder's file that isn't there (LostBook)? */
+Boolean BookFileGone(FSSpec *book)
+{
+    FInfo fi;
+    return HasNovaExt(book->name) && FSpGetFInfo(book, &fi) == fnfErr;
+}
+
 /* Makes a book folder named like where, in where's folder, with its book
    file: *book. If it can't, nothing is left there. */
 OSErr BookCreate(FSSpec *where, FSSpec *book)
 {
-    long dirID, n;
-    short ref;
+    long dirID;
     OSErr err;
     Str63 fname;
-    static const char note[] =
-        "This is a Nova book. Its chapters are the numbered Markdown files "
-        "in this folder, in the order of their numbers.\r";
 
     err = DirCreate(where->vRefNum, where->parID, where->name, &dirID);
     if (err)
         return err;
     BookFileName(where->name, fname);
     FSMakeFSSpec(where->vRefNum, dirID, fname, book);
-    err = FSpCreate(book, kCreator, kBookType, smSystemScript);
-    if (err) {
+    err = NewBookFile(book);
+    if (err)
         DeleteItem(where->vRefNum, where->parID, where->name);
-        return err;
-    }
-    if (FSpOpenDF(book, fsRdWrPerm, &ref) == noErr) {
-        n = sizeof(note) - 1;
-        FSWrite(ref, &n, note);
-        FSClose(ref);
-    }
-    return noErr;
+    return err;
 }
 
 /* ---------------------------------------------------------------- saving */
@@ -892,6 +967,8 @@ static OSErr VolSaveEnd(void)
         if (FSpRename(RSpec(), fname) == noErr)
             FSMakeFSSpec(vRef, dir, fname, RSpec());
     }
+    if (!rSingle)
+        BookFileBack(RSpec());          /* if it has gone */
     if (!rSpec) {                       /* an omnibus' books: omnibus.c */
         MarkFiles(&g.spec, true, &g.mark);
         WriteState(&g.spec);

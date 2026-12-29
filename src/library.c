@@ -259,7 +259,7 @@ void MarkFiles(FSSpec *book, Boolean folder, FileMark *m)
             m->size = pb.hFileInfo.ioFlLgLen;
             return;
         }
-        if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterName(name, &num)) {
+        if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterFile(book->vRefNum, book->parID, name, &num)) {
             m->n++;
             m->size += pb.hFileInfo.ioFlLgLen;
             m->date += pb.hFileInfo.ioFlMdDat;
@@ -316,7 +316,7 @@ static void ReadCount(LBook *b)
     m.n = -1;
     memset(&s, 0, sizeof(s));
     SetResLoad(true);
-    rf = FSpOpenResFile(&b->spec, fsRdPerm);
+    rf = OpenState(&b->spec);
     if (rf != -1) {
         h = Get1Resource(kCountType, 128);
         if (h && GetHandleSize(h) >= 2 * (long)sizeof(long))
@@ -2554,6 +2554,7 @@ static void SaveCountOf(LBook *b)
     v[2] = b->colour;
     v[3] = b->noPages;
     v[4] = b->design;
+    BookFileBack(&b->spec);
     /* making the resource fork resets the file's type: keep it */
     if (FSpGetFInfo(&b->spec, &fi) != noErr)
         fi.fdType = 0;
@@ -2779,7 +2780,8 @@ static OSErr RenameBook(short j, Str255 name)
                 memcpy(nm, name, name[0] + 1);
                 memcpy(nm + 1 + nm[0], ext, el);
                 nm[0] += el;
-                if (FSpRename(&b->spec, nm) == noErr) {
+                err = FSpRename(&b->spec, nm);
+                if (err == noErr || err == fnfErr) {    /* (it may have gone) */
                     if (el == 9) {          /* the copy kept from the last save */
                         CutName(ob, b->spec.name, 24, " backup");
                         CutName(nb, nm, 24, " backup");
@@ -3080,7 +3082,7 @@ static long Chapters(LBook *b)
             pb.hFileInfo.ioFDirIndex = i;
             if (PBGetCatInfoSync(&pb) != noErr)
                 break;
-            if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterName(name, &num) && num > 0)
+            if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterFile(b->spec.vRefNum, b->folder, name, &num) && num > 0)
                 n++;
         }
         return n;
@@ -4862,7 +4864,8 @@ static Boolean CountStep(LBook *b)
         Counted(b);
         return true;
     }
-    if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) && IsChapterName(name, &num))
+    if (!(pb.hFileInfo.ioFlAttrib & ioDirMask) &&
+        IsChapterFile(b->spec.vRefNum, b->folder, name, &num))
         b->countSoFar += CountFile(b->spec.vRefNum, b->folder, name);
     return false;
 }

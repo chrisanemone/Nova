@@ -122,7 +122,7 @@ void SetAll(FSSpec *book, Boolean plain, Boolean series, BookSet *s)
 
     memset(s, 0, sizeof(*s));
     SetResLoad(true);
-    rf = FSpOpenResFile(book, fsRdPerm);
+    rf = OpenState(book);
     if (rf != -1) {
         SetFromFork(s);
         CloseResFile(rf);
