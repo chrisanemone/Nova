@@ -172,10 +172,18 @@ typedef struct {
     Boolean         side;           /* a change to the loose cards (loose.c) */
 } UndoRec;
 
+/* A text file as Nova last read or wrote it, to know whether another program
+   has changed it since (KeepOutside, backup.c) */
+typedef struct {
+    long            size;
+    unsigned long   date, sum;      /* (sum: SumBytes) */
+} FileKnown;
+
 /* a chapter file of a book folder, as last saved or opened */
 typedef struct {
     long    start, end;     /* its text: [start, end), end after its last CR */
     Str31   name;
+    FileKnown known;
 } SegRec;
 
 /* one book of an omnibus: its files as last saved, as g keeps them for a
@@ -370,6 +378,7 @@ typedef struct {
     long           *pagePos;  long nPagePos, pagePosCap;     /* where each page starts */
     long           *sceneRow; long nSceneRow, sceneRowCap;   /* each scene's first row */
     SegRec         *segs;  long nSegs;  /* the files as last saved */
+    FileKnown       known;              /* a single file, as last saved */
     long            savedLen;           /* BufLen() then */
     Boolean         chgAny;             /* edited since: [chgLo, chgHi) */
     long            chgLo, chgHi;
@@ -782,6 +791,12 @@ int     FenceStep(Fence *f, long s, long e, long end);
 OSErr   WrBegin(short ref, long from, long to);
 Boolean WrSome(unsigned long until);
 OSErr   WrErr(void);
+void    WrKnown(FileKnown *k);
+unsigned long SumBytes(unsigned long h, const unsigned char *p, long n);
+#define kOutsideErr 29001       /* KeepOutside couldn't: keepErr says why */
+extern OSErr keepErr;
+unsigned long FileDate(FSSpec *f);
+OSErr   KeepOutside(FSSpec *f, Boolean folder, FileKnown *k);
 OSErr   MakeTemp(FSSpec *target, FSSpec *tmp);
 OSErr   SwapFile(FSSpec *tmp, FSSpec *f);
 OSErr   StoreFile(FSSpec *f, const unsigned char *data, long n);

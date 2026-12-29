@@ -652,3 +652,113 @@ void BackupsRename(FSSpec *book, ConstStr255Param now)
         i--;                            /* the rest may have moved up */
     }
 }
+
+/* ---------------------------------------------------------------- changed elsewhere
+
+   Another program, or another Mac on a shared disk, may change a book's
+   file while the book is open here. Nova's text takes its place at the next
+   save, so the file is copied first, to "Changed elsewhere" in the book's
+   Backups folder, as "2026-12-28 02 The Harbour.md". */
+
+OSErr keepErr;
+
+/* When a file was last changed; 0 if it isn't there */
+unsigned long FileDate(FSSpec *f)
+{
+    CInfoPBRec pb;
+    Str63 nm;
+    return Info(f->vRefNum, f->parID, f->name, 0, &pb, nm) == noErr ? pb.hFileInfo.ioFlMdDat : 0;
+}
+
+/* What f holds now: its size and sum */
+static OSErr SumFile(FSSpec *f, FileKnown *k)
+{
+    unsigned char few[512], *buf = (unsigned char *)malloc(kBufSize);
+    long n, room = buf ? kBufSize : (long)sizeof(few);
+    short ref;
+    OSErr rerr, err = FSpOpenDF(f, fsRdPerm, &ref);
+
+    k->size = 0;
+    k->sum = 0;
+    if (!err) {
+        do {
+            n = room;
+            rerr = FSRead(ref, &n, buf ? buf : few);
+            k->sum = SumBytes(k->sum, buf ? buf : few, n);
+            k->size += n;
+        } while (rerr == noErr && n > 0);
+        if (rerr != noErr && rerr != eofErr)
+            err = rerr;
+        FSClose(ref);
+    }
+    if (buf)
+        free(buf);
+    return err;
+}
+
+/* An unused name for f's copy in dir: a long name is cut, and if there is one
+   of that name, a number goes after the day */
+static OSErr OutsideName(FSSpec *f, long dir, Str63 out)
+{
+    Str63 base, ext, num;
+    FSSpec x;
+    short i, e = BookExt(f->name);
+    OSErr err;
+
+    memcpy(base, f->name, f->name[0] + 1);
+    base[0] -= e;
+    ext[0] = e;
+    memcpy(ext + 1, f->name + 1 + base[0], e);
+    for (i = 1; i < 1000; i++) {
+        DayName(Today(), out);
+        if (i > 1) {
+            NumToString(i, num);
+            Append(out, "\p-", 31);
+            Append(out, num, 31);
+        }
+        Append(out, "\p ", 31);
+        Append(out, base, 31 - e);
+        Append(out, ext, 31);
+        err = FSMakeFSSpec(f->vRefNum, dir, out, &x);
+        if (err)
+            return err == fnfErr ? noErr : err;
+    }
+    return dupFNErr;
+}
+
+/* Copies f, a book's file (of a book folder, or a single file), if it isn't
+   as Nova last read or wrote it, k. Then k is what it holds now: a save that
+   fails and is tried again makes no second copy. kOutsideErr if it couldn't
+   be read or copied: f must stay as it is. */
+OSErr KeepOutside(FSSpec *f, Boolean folder, FileKnown *k)
+{
+    CInfoPBRec pb;
+    Str63 nm;
+    FileKnown now;
+    long bak, dir;
+    OSErr err = Info(f->vRefNum, f->parID, f->name, 0, &pb, nm);
+
+    if (err == fnfErr)
+        return noErr;                   /* nothing to lose */
+    if (!err) {
+        if (pb.hFileInfo.ioFlLgLen == k->size && pb.hFileInfo.ioFlMdDat == k->date)
+            return noErr;
+        now.date = pb.hFileInfo.ioFlMdDat;
+        err = SumFile(f, &now);
+    }
+    if (!err && (now.size != k->size || now.sum != k->sum)) {
+        err = SubFolder(f->vRefNum, f->parID, BakFolder(f, folder), true, &bak);
+        if (!err)
+            err = SubFolder(f->vRefNum, bak, "\pChanged elsewhere", true, &dir);
+        if (!err)
+            err = OutsideName(f, dir, nm);
+        if (!err)
+            err = CopyFile(f, f->vRefNum, dir, nm);
+    }
+    if (err) {
+        keepErr = err;
+        return kOutsideErr;
+    }
+    *k = now;
+    return noErr;
+}

@@ -657,7 +657,7 @@ static Boolean IsUTF8(const unsigned char *s, long n)
             continue;
         }
         k = (c & 0xE0) == 0xC0 ? 1 : (c & 0xF0) == 0xE0 ? 2 : (c & 0xF8) == 0xF0 ? 3 : -1;
-        if (k < 0 || c == 0xC0 || c == 0xC1 || i + k >= n + (i + k == n ? 1 : 0))
+        if (k < 0 || c == 0xC0 || c == 0xC1 || i + k >= n)
             return false;
         while (k-- > 0)
             if ((s[++i] & 0xC0) != 0x80)
@@ -1223,6 +1223,8 @@ static void Chapterize(Paras *ps, short breaks, Boolean numerals, Chaps *cs,
                 continue;
             }
             NewChap(cs, t, i + 1);
+            if (cs->err)
+                return;                 /* no room for it: there may be no chapter at all */
             open = true;
             last = true;
             named = number && t[0] == 0;
@@ -1231,6 +1233,8 @@ static void Chapterize(Paras *ps, short breaks, Boolean numerals, Chaps *cs,
         if (brk || !open) {
             t[0] = 0;
             NewChap(cs, t, i);
+            if (cs->err)
+                return;
             open = true;
         }
         if (p->len == 0 && last) {      /* nothing yet under the heading */

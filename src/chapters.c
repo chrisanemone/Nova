@@ -442,17 +442,20 @@ Boolean BookRead(FSSpec *book)
             goto fail;
         }
         FSMakeFSSpec(book->vRefNum, book->parID, f[i].name, &fs);
+        segs[i].known.date = FileDate(&fs);
         err = FSpOpenDF(&fs, fsRdPerm, &ref);
         if (!err) {
             err = FSRead(ref, &len, raw);
-            if (err == eofErr)
-                err = noErr;
+            if (!err || err == eofErr)
+                err = len == f[i].size ? noErr : ioErr;     /* (only part of it) */
             FSClose(ref);
         }
         if (err) {
             free(raw);
             goto fail;
         }
+        segs[i].known.size = len;
+        segs[i].known.sum = SumBytes(0, raw, len);
         raw = FileLetters(raw, &len);   /* UTF-8 to Mac Roman */
         if (!raw) {
             err = memFullErr;
@@ -618,6 +621,10 @@ static OSErr VolSaveBegin(void)
             t = i;
             break;
         }
+    for (i = 0; i < k; i++)
+        nw[i].known = o[i].known;
+    for (i = 0; i < t; i++)
+        nw[n - 1 - i].known = o[m - 1 - i].known;
     bs.nw = nw;
     bs.n = n;
     bs.k = k;
@@ -681,6 +688,7 @@ static Boolean VolSaveStep(unsigned long until)
         if (!WrSome(until))
             return false;
         bs.err = WrErr();
+        WrKnown(&r->known);
         FSClose(bs.ref);
         bs.open = false;
         if (bs.err)
@@ -814,6 +822,18 @@ static OSErr VolSaveEnd(void)
         }
     }
 
+    /* An old file that another program has changed is copied before it goes;
+       if it can't be, nothing is touched */
+    for (j = k; j < m - t && !err; j++)
+        if (FSMakeFSSpec(vRef, dir, o[j].name, &f) == noErr)
+            err = KeepOutside(&f, !rSingle, &o[j].known);
+    if (err) {
+        free(fin);
+        free(kept);
+        VolSaveCancel();
+        return err;
+    }
+
     /* the changed chapters: swap each new text into its old file, or keep
        the temporary file if it replaces none */
     for (i = k; i < n - t; i++) {
@@ -857,6 +877,8 @@ static OSErr VolSaveEnd(void)
             err = rerr;
             memcpy(nw[i].name, fin[i].name, fin[i].name[0] + 1);
         }
+        if (i >= k && i < n - t)
+            nw[i].known.date = FileDate(&fin[i]);
     }
 
     free(fin);
@@ -1084,8 +1106,9 @@ static Boolean Room(long m, long need)
     return BufReserve(need + 16);
 }
 
-/* Reads file fs (size bytes) into the text at *m, as BookRead does. */
-static OSErr AppendFile(FSSpec *fs, long size, long *m, long left)
+/* Reads file fs (size bytes) into the text at *m, as BookRead does. *known:
+   what it holds */
+static OSErr AppendFile(FSSpec *fs, long size, long *m, long left, FileKnown *known)
 {
     unsigned char *raw = (unsigned char *)malloc(size + 1);
     long len = size;
@@ -1094,17 +1117,20 @@ static OSErr AppendFile(FSSpec *fs, long size, long *m, long left)
 
     if (!raw)
         return memFullErr;
+    known->date = FileDate(fs);
     err = FSpOpenDF(fs, fsRdPerm, &ref);
     if (!err) {
         err = FSRead(ref, &len, raw);
-        if (err == eofErr)
-            err = noErr;
+        if (!err || err == eofErr)
+            err = len == size ? noErr : ioErr;      /* (only part of it) */
         FSClose(ref);
     }
     if (err) {
         free(raw);
         return err;
     }
+    known->size = len;
+    known->sum = SumBytes(0, raw, len);
     raw = FileLetters(raw, &len);       /* UTF-8 to Mac Roman */
     if (!raw)
         return memFullErr;
@@ -1186,7 +1212,7 @@ Boolean OmniRead(BookVol *v, short n, BookVol *lead)
         lead->nSegs = 0;
         if (size >= 0) {
             left -= size;
-            err = AppendFile(&lead->spec, size, &m, left);
+            err = AppendFile(&lead->spec, size, &m, left, &lead->segs[0].known);
             if (err)
                 goto fail;
             lead->segs[0].start = 0;
@@ -1221,7 +1247,7 @@ Boolean OmniRead(BookVol *v, short n, BookVol *lead)
         if (!b->folder) {
             size = DataSize(&b->spec);
             left -= size;
-            err = AppendFile(&b->spec, size, &m, left);
+            err = AppendFile(&b->spec, size, &m, left, &b->segs[0].known);
             if (err)
                 goto fail;
             b->segs[0].start = 0;
@@ -1232,7 +1258,7 @@ Boolean OmniRead(BookVol *v, short n, BookVol *lead)
                 FSMakeFSSpec(b->spec.vRefNum, b->spec.parID, f[i][j].name, &fs);
                 left -= f[i][j].size + 1;
                 b->segs[j].start = m - base;
-                err = AppendFile(&fs, f[i][j].size, &m, left);
+                err = AppendFile(&fs, f[i][j].size, &m, left, &b->segs[j].known);
                 if (err)
                     goto fail;
                 if (j < k - 1) {

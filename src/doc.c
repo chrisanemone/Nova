@@ -810,7 +810,7 @@ static void ReadState(FSSpec *spec, DocState *st)
 static Boolean ReadSingle(FSSpec *spec)
 {
     short ref;
-    long eof, m;
+    long eof, size, m;
     OSErr err;
     unsigned char *raw;
 
@@ -827,13 +827,19 @@ static Boolean ReadSingle(FSSpec *spec)
                    "Try giving Nova more memory in its Get Info window.", 0);
         return false;
     }
+    size = eof;
+    g.known.date = FileDate(spec);
     err = FSRead(ref, &eof, raw);
     FSClose(ref);
-    if (err && err != eofErr) {
+    if (!err || err == eofErr)
+        err = eof == size ? noErr : ioErr;      /* (only part of it) */
+    if (err) {
         free(raw);
         ErrorAlert("Nova couldn't read that file.", err);
         return false;
     }
+    g.known.size = eof;
+    g.known.sum = SumBytes(0, raw, eof);
     raw = FileLetters(raw, &eof);   /* UTF-8 to Mac Roman */
     if (!raw) {
         ErrorAlert("There isn't enough memory to open that book. "
@@ -929,14 +935,31 @@ static struct {
     Fence   fence;
     Boolean any, done;
     OSErr   err;
+    long    total;          /* bytes written, and their sum */
+    unsigned long sum;
 } wr;
 static unsigned char wbuf[16384];
+
+/* A number made from n bytes at p, after h, the one for those before them
+   (0 at first): other bytes hardly ever make the same */
+unsigned long SumBytes(unsigned long h, const unsigned char *p, long n)
+{
+    const unsigned char *e = p + n;
+    while (p < e)
+        h = ((h << 5) + h) ^ *p++;
+    return h;
+}
 
 static void WrFlush(void)
 {
     long c = wr.len;
-    if (!wr.err && c > 0)
+    if (!wr.err && c > 0) {
         wr.err = FSWrite(wr.ref, &c, wbuf);
+        if (!wr.err && c != wr.len)
+            wr.err = ioErr;             /* only part of it */
+        wr.sum = SumBytes(wr.sum, wbuf, c);
+        wr.total += c;
+    }
     wr.len = 0;
 }
 
@@ -985,6 +1008,8 @@ OSErr WrBegin(short ref, long from, long to)
     wr.gap = false;
     memset(&wr.fence, 0, sizeof(wr.fence));
     wr.any = wr.done = false;
+    wr.total = 0;
+    wr.sum = 0;
     wr.err = SetEOF(ref, 0);
     if (!wr.err)
         wr.err = SetFPos(ref, fsFromStart, 0);
@@ -994,6 +1019,14 @@ OSErr WrBegin(short ref, long from, long to)
 OSErr WrErr(void)
 {
     return wr.err;
+}
+
+/* What the file just written holds; its date is found when it's in place. */
+void WrKnown(FileKnown *k)
+{
+    k->size = wr.total;
+    k->sum = wr.sum;
+    k->date = 0;
 }
 
 /* Writes paragraphs until the whole text is written, or until TickCount()
@@ -1455,13 +1488,16 @@ OSErr StoreBytes(FSSpec *f, const unsigned char *u, long k)
 {
     FSSpec tmp;
     short ref;
+    long went = k;
     OSErr cerr, err = MakeTemp(f, &tmp);
 
     if (err)
         return err;
     err = FSpOpenDF(&tmp, fsRdWrPerm, &ref);
     if (!err) {
-        err = FSWrite(ref, &k, u);
+        err = FSWrite(ref, &went, u);
+        if (!err && went != k)
+            err = ioErr;                /* only part of it */
         cerr = FSClose(ref);
         if (!err)
             err = cerr;
@@ -1505,6 +1541,11 @@ static OSErr SwapIn(FSSpec *tmp, FSSpec *target)
     Str63 name;
     OSErr err;
 
+    err = KeepOutside(target, false, &g.known);
+    if (err) {
+        FSpDelete(tmp);
+        return err;
+    }
     err = FSpExchangeFiles(tmp, target);
     if (err)
         err = SwapNames(tmp, target);
@@ -1530,11 +1571,22 @@ static OSErr SwapIn(FSSpec *tmp, FSSpec *target)
         fi.fdType = kDocType;
         FSpSetFInfo(target, &fi);
     }
+    WrKnown(&g.known);
+    g.known.date = FileDate(target);
     FlushVol(NULL, target->vRefNum);
     return noErr;
 }
 
 static void AutosaveCancel(void);
+
+/* Writes the book straight into its file. */
+static OSErr WriteOver(FSSpec *target)
+{
+    OSErr err = WriteFile(target);
+    WrKnown(&g.known);
+    g.known.date = FileDate(target);
+    return err;
+}
 
 /* Saves the whole book at once. */
 static OSErr DocWrite(FSSpec *target)
@@ -1563,10 +1615,12 @@ static OSErr DocWrite(FSSpec *target)
         err = FSpCreate(target, kCreator, kDocType, smSystemScript);
         if (err)
             return err;
-        return WriteFile(target);
+        return WriteOver(target);
     }
-    if (MakeTemp(target, &tmp) != noErr)
-        return WriteFile(target);
+    if (MakeTemp(target, &tmp) != noErr) {
+        err = KeepOutside(target, false, &g.known);
+        return err ? err : WriteOver(target);
+    }
     err = WriteFile(&tmp);
     if (err) {
         FSpDelete(&tmp);
@@ -1614,6 +1668,17 @@ static const char kLockedMsg[] =
     "Nova couldn't save the book, because one of its files is locked. Your writing is still "
     "open. Find the file in the Finder, choose Get Info, turn off Locked and save again.";
 
+/* Says that a save failed; msg if it's for no special reason. */
+static void SaveFailed(OSErr err, const char *msg)
+{
+    if (err == kOutsideErr)
+        ErrorAlert("Another program may have changed this book, and Nova couldn't put a copy of "
+                   "the changed file in its backups. So that nothing is lost, the book wasn't "
+                   "saved. Your writing is still open.", keepErr);
+    else
+        ErrorAlert(err == fLckdErr ? kLockedMsg : msg, err);
+}
+
 static void AutosaveDone(OSErr err)
 {
     g.lastSaveTick = TickCount();
@@ -1621,9 +1686,8 @@ static void AutosaveDone(OSErr err)
         g.dirty = false;
     } else if (!g.autosaveWarned) {
         g.autosaveWarned = true;
-        ErrorAlert(err == fLckdErr ? kLockedMsg :
-                   "Nova couldn't autosave the book. Your writing is still open; "
-                   "try Save As to put it somewhere else.", err);
+        SaveFailed(err, "Nova couldn't autosave the book. Your writing is still open; "
+                   "try Save As to put it somewhere else.");
     }
 }
 
@@ -2203,7 +2267,7 @@ Boolean DocSave(void)
     err = DocWrite(&g.spec);
     InitCursor();
     if (err) {
-        ErrorAlert(err == fLckdErr ? kLockedMsg : "Nova couldn't save the book.", err);
+        SaveFailed(err, "Nova couldn't save the book.");
         return false;
     }
     g.dirty = false;

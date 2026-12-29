@@ -107,7 +107,7 @@ static long Next(Json *j, long i)
 /* In an object, a thing is its key: the value after it */
 static long Value(Json *j, long key)
 {
-    if (key < 0 || j->t[key] != '"' || (key = SkipString(j, key)) < 0)
+    if (key < 0 || key >= j->n || j->t[key] != '"' || (key = SkipString(j, key)) < 0)
         return -1;
     key = Ws(j, key);
     return key < j->n && j->t[key] == ':' ? Ws(j, key + 1) : -1;

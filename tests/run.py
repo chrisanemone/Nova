@@ -9,7 +9,7 @@ same text, or exactly books/saved/<name> where Nova tidies something on
 purpose, and saving it once more must change nothing. names.txt has the names
 of the files beside a book. Needs a C compiler; no Mac.
 """
-import glob, json, os, re, subprocess, sys, tempfile
+import glob, json, os, re, struct, subprocess, sys, tempfile, zlib
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H)
 L = R + '/tools/layoutcheck'
 bad = 0
@@ -626,5 +626,32 @@ int main(int argc, char **argv)
         want = c.get('written'); want = None if want is None else want.encode('utf-8')
         if got != want:
             fail('settings, ' + c['name'] + ': written %r, not %r' % (got, want))
-print('shared books, classic: ' + ('%d failed' % bad if bad else '%d sample pages, %d books, %d scripts, %d Final Draft files, %d manuscripts, %d made into Word, %d NEO books, %d written for NEO, %d settings files and %d names right' % (len(samples), len(books), len(scripts), len(fdxs), len(mss), len(words), len(neos), kept, len(sets), len(names))))
+    # damaged files, and memory running out (bad.c): never a crash
+    src = lambda n: open(R + '/src/' + n, encoding='latin-1').read()
+    def part(n, a, b):
+        t = src(n); i = t.index(a); return t[i:t.index(b, i)]
+    open(W + '/stats.inc', 'w', encoding='latin-1').write("""typedef struct { short year, month, day, hour, minute, second, dayOfWeek; } DateTimeRec;
+static void DateToSeconds(DateTimeRec *d, unsigned long *s) { *s = 86400UL * (1 + d->day); }
+""" + part('progress.c', '/* a number, or -1 for none', 'static void ParseLine('))
+    open(W + '/fork.inc', 'w', encoding='latin-1').write("#define kFrontType 'FOom'\n" +
+        part('setfile.c', '/* The settings in the resource file', "/* The file's settings over s"))
+    CC = [os.environ.get('CC', 'cc'), '-std=gnu99', '-g', '-w', '-funsigned-char', '-fsanitize=address,undefined',
+          '-fno-sanitize=alignment', '-I' + L + '/inc', '-I' + R + '/src', '-I' + W, '-include', L + '/inc/stub.h']
+    open(W + '/lean.c', 'w').write('#include <stdlib.h>\n#include <string.h>\nvoid *TestAlloc(void *p, long n);\n'
+        '#define realloc TestAlloc\n#define malloc(n) TestAlloc(NULL, n)\n#include "import.c"\n')
+    subprocess.check_call(CC + ['-c', '-o', W + '/lean.o', W + '/lean.c'])
+    subprocess.check_call(CC + ['-o', W + '/bad', H + '/bad.c', W + '/lean.o'] +
+                          [R + '/src/' + n + '.c' for n in ('neo', 'letters', 'settings', 'fdx', 'docx')])
+    lots = b'<w:document><w:body><w:p><w:r><w:t>' + b' ' * (32 << 20)
+    z = zlib.compressobj(9, zlib.DEFLATED, -15); z = z.compress(lots) + z.flush()
+    nm = b'word/document.xml'
+    one = struct.pack('<4s5H3L2H', b'PK\3\4', 20, 0, 8, 0, 0, 0, len(z), 1000, len(nm), 0) + nm + z
+    cen = struct.pack('<4s6H3L5H2L', b'PK\1\2', 20, 20, 0, 8, 0, 0, 0, len(z), 1000, len(nm), 0, 0, 0, 0, 0, 0) + nm
+    open(W + '/false.docx', 'wb').write(one + cen + struct.pack('<4s4H2LH', b'PK\5\6', 0, 0, 1, 1, len(cen), len(one), 0))
+    bads = ('text', 'neo', 'statistics', 'fork', 'draft', 'word')
+    for b in bads:
+        r = subprocess.run([W + '/bad', b, W + '/false.docx'], capture_output=True, env=env)
+        if r.returncode or r.stdout:
+            fail('damaged ' + b + ': ' + (r.stdout + r.stderr).decode(errors='replace')[:700])
+print('shared books, classic: ' + ('%d failed' % bad if bad else '%d sample pages, %d books, %d scripts, %d Final Draft files, %d manuscripts, %d made into Word, %d NEO books, %d written for NEO, %d settings files, %d names and %d kinds of damage right' % (len(samples), len(books), len(scripts), len(fdxs), len(mss), len(words), len(neos), kept, len(sets), len(names), len(bads))))
 sys.exit(bad > 0)

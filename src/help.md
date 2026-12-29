@@ -417,6 +417,8 @@ Nova saves a couple of seconds after you stop typing, and once more when you clo
 
 Each day you open a book, Nova also makes a copy of it, and keeps the copies for two weeks. Chapter > History reads from them. If something goes badly wrong, you can open a day’s copy yourself: they’re in the “Backups” folder inside the book’s folder.
 
+If another program changes a chapter while its book is open here, Nova’s own version takes its place the next time you change and save that chapter. The other version isn’t lost. Nova first puts a copy of it with the book’s backups, in a folder called “Changed elsewhere”, and keeps it until you throw it away.
+
 Those copies are on the same disk as the book. Now and then, copy your Nova Library folder to another disk too.
 
 ***

@@ -914,9 +914,13 @@ static void Finish(Out *w, Para *p, int k, int dual, int centre, Notes *ns, long
         for (j = 0; j < ns->n; j++) {
             Note *o = &ns->v[j];
             if (off >= 0 && !o->used && o->from >= off && o->from <= off + u) {
-                long to = o->to - off;
-                for (i = 0; i < n && (Units(p, i) < to || (p->c.p[i] & 0xC0) == 0x80); i++)
-                    ;
+                long to = o->to - off, at = 0;      /* Units(p, i), as i goes on */
+                for (i = 0; i < n; i++)
+                    if ((p->c.p[i] & 0xC0) != 0x80) {
+                        if (at >= to)
+                            break;
+                        at += p->c.p[i] >= 0xF0 ? 2 : 1;
+                    }
                 o->put = i;
             }
             if (o->put >= 0 && !o->used) {

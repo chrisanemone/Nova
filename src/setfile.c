@@ -59,6 +59,8 @@ void SetFromCount(BookSet *s)
         if (n > 4) s->design = ((long *)*h)[4];
         if (s->goal < 0)
             s->goal = 0;
+        if (s->design < 0)
+            s->design = 0;
         if (s->colour < 0 || s->colour > 12)
             s->colour = 0;
     }
@@ -77,6 +79,12 @@ void SetFromFork(BookSet *s)
         memcpy(s->byline, m->byline, 64);
         memcpy(s->headName, m->headName, 64);
         memcpy(s->headTitle, m->headTitle, 64);
+        if (s->byline[0] > 63)          /* a damaged file */
+            s->byline[0] = 0;
+        if (s->headName[0] > 63)
+            s->headName[0] = 0;
+        if (s->headTitle[0] > 63)
+            s->headTitle[0] = 0;
     }
     h = Get1Resource(kFrontType, 128);
     if (h && GetHandleSize(h) >= (long)sizeof(short))

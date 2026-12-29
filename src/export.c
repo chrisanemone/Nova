@@ -48,7 +48,8 @@ static void OFlush(void)
 {
     long c = O.blen;
     if (!O.err && c > 0)
-        O.err = FSWrite(O.ref, &c, O.buf);
+        if ((O.err = FSWrite(O.ref, &c, O.buf)) == noErr && c != O.blen)
+            O.err = ioErr;              /* only part of it */
     O.flen += O.blen;
     O.blen = 0;
 }
@@ -292,11 +293,11 @@ static void EndAdd(short k)
         long cap = X.endCap + n + 1024;
         unsigned char *a = (unsigned char *)realloc(X.endC, cap), *b;
         if (!a)
-            return;
+            goto full;
         X.endC = a;
         b = (unsigned char *)realloc(X.endS, cap);
         if (!b)
-            return;
+            goto full;
         X.endS = b;
         X.endCap = cap;
     }
@@ -304,11 +305,11 @@ static void EndAdd(short k)
         long cap = X.endNCap + 32;
         long *a = (long *)realloc(X.endNum, cap * sizeof(long)), *b;
         if (!a)
-            return;
+            goto full;
         X.endNum = a;
         b = (long *)realloc(X.endAt, cap * sizeof(long));
         if (!b)
-            return;
+            goto full;
         X.endAt = b;
         X.endNCap = cap;
     }
@@ -317,6 +318,10 @@ static void EndAdd(short k)
     X.endAt[X.endN] = X.endLen;
     X.endNum[X.endN++] = num;
     X.endLen += n;
+    return;
+full:
+    if (!O.err)
+        O.err = memFullErr;             /* not a file with notes missing */
 }
 
 /* the chapter's footnotes written, if the format puts them at its end */

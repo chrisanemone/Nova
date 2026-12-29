@@ -418,6 +418,8 @@ static void Unpack(D *d, Part *pt)
                 if (w == kWin) {
                     Xml(d, win, kWin);
                     total += kWin;
+                    if (total > pt->size)
+                        goto bad;       /* more than it says: not to the end of memory */
                     w = 0;
                 }
             }
@@ -492,6 +494,8 @@ static void Unpack(D *d, Part *pt)
                 if (w == kWin) {
                     Xml(d, win, kWin);
                     total += kWin;
+                    if (total > pt->size)
+                        goto bad;       /* more than it says: not to the end of memory */
                     w = 0;
                 }
                 continue;
@@ -527,6 +531,8 @@ static void Unpack(D *d, Part *pt)
                 if (w == kWin) {
                     Xml(d, win, kWin);
                     total += kWin;
+                    if (total > pt->size)
+                        goto bad;       /* more than it says: not to the end of memory */
                     w = 0;
                 }
             }

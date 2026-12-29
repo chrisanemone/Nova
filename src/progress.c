@@ -138,13 +138,15 @@ static Boolean StatsSpec(FSSpec *f, OSErr *err)
     return g.hasFile && StatsSpecOf(&g.spec, g.folderBook, f, err);
 }
 
-/* a number, or -1 for none; s up to e */
+/* a number, or -1 for none, or one too long for a long; s up to e */
 static long Number(const char *s, const char *e)
 {
     long v = 0;
     Boolean any = false;
     for (; s < e; s++)
         if (*s >= '0' && *s <= '9') {
+            if (v > (2147483647L - (*s - '0')) / 10)
+                return -1;
             v = v * 10 + (*s - '0');
             any = true;
         }
@@ -162,8 +164,10 @@ static unsigned long DateDay(const char *s, const char *e)
 
     p[0] = p[1] = p[2] = 0;
     for (; s < e && n < 3; s++) {
-        if (*s >= '0' && *s <= '9')
-            p[n] = p[n] * 10 + (*s - '0');
+        if (*s >= '0' && *s <= '9') {
+            if ((p[n] = p[n] * 10 + (*s - '0')) > 9999)
+                return 0;
+        }
         else if ((*s == '-' || *s == '/' || *s == '.') && p[n] > 0)
             n++;
     }

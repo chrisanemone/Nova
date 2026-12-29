@@ -2359,13 +2359,21 @@ static Boolean LastSave(FSSpec *book, FSSpec *out)
     return FSMakeFSSpec(book->vRefNum, book->parID, nm, out) == noErr;
 }
 
+/* A book has gone somewhere, but not all the files beside it. */
+static void LeftBehind(OSErr err)
+{
+    if (err)
+        ErrorAlert("The book was moved, but a file that goes with it (such as its darlings, loose "
+                   "cards, settings or last save) couldn't be, and is still in its old place.", err);
+}
+
 /* Moves book (or series) b from its folder into folder `to`: its folder,
    or its file, companions and backups. */
 static OSErr MoveInto(LBook *b, long to)
 {
     FSSpec item, dest, comp[kNTails];
     short nc, i, open;
-    OSErr err;
+    OSErr err, e, left = noErr;
 
     if (b->parent == to)
         return noErr;
@@ -2383,9 +2391,10 @@ static OSErr MoveInto(LBook *b, long to)
     if (!b->folder) {
         Companions(b, comp, &nc);
         for (i = 0; i < nc; i++)
-            FSpCatMove(&comp[i], &dest);
-        if (LastSave(&b->spec, &item))
-            FSpCatMove(&item, &dest);
+            if ((e = FSpCatMove(&comp[i], &dest)) != noErr)
+                left = e;
+        if (LastSave(&b->spec, &item) && (e = FSpCatMove(&item, &dest)) != noErr)
+            left = e;
         BackupsFollow(&b->spec, to, false);
         /* an open single-file book is now somewhere else */
         open = OpenIndex(b);
@@ -2394,6 +2403,7 @@ static OSErr MoveInto(LBook *b, long to)
         b->spec.parID = to;
     }
     b->parent = to;
+    LeftBehind(left);
     return noErr;
 }
 
@@ -2452,7 +2462,7 @@ static void TrashBook(short j)
     short nc, i, tv;
     long tdir;
     FSSpec td;
-    OSErr err;
+    OSErr err, e, left = noErr;
     Str255 t;
 
     if (OpenIndex(b) >= 0) {
@@ -2478,9 +2488,10 @@ static void TrashBook(short j)
         Companions(b, comp, &nc);
         err = FSpCatMove(&item, &td);
         for (i = 0; !err && i < nc; i++)
-            FSpCatMove(&comp[i], &td);
-        if (!err && !b->folder && LastSave(&b->spec, &bak))
-            FSpCatMove(&bak, &td);
+            if ((e = FSpCatMove(&comp[i], &td)) != noErr)
+                left = e;
+        if (!err && !b->folder && LastSave(&b->spec, &bak) && (e = FSpCatMove(&bak, &td)) != noErr)
+            left = e;
     }
     if (err) {
         ErrorAlert(err == dupFNErr ? "There's already something of that name in the Trash: "
@@ -2489,6 +2500,7 @@ static void TrashBook(short j)
                    err == dupFNErr ? 0 : err);
         return;
     }
+    LeftBehind(left);
     lib.sel = -1;
     Scan();
     WriteOrder();

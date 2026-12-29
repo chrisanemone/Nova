@@ -11,7 +11,7 @@ def cut(a, b):
 open(sys.argv[2], 'w', encoding='latin-1').write(r'''#include "nova.h"
 #include <stdio.h>
 #include <stdlib.h>
-enum { fsFromStart = 1 };
+enum { fsFromStart = 1, ioErr = -36 };
 static unsigned char file[4 << 20], text[4 << 20];
 static long fileN;
 OSErr SetEOF(short r, long n) { fileN = n; return 0; }
