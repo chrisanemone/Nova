@@ -3161,8 +3161,8 @@ static void When(unsigned long secs, unsigned char *out, long *n, long max)
         AddC(out, n, max, "\xD1");
         return;
     }
-    DateString(secs, abbrevDate, d, NULL);
-    TimeString(secs, false, t, NULL);
+    IUDateString(secs, abbrevDate, d);
+    IUTimeString(secs, false, t);
     AddP(out, n, max, d);
     AddC(out, n, max, ", ");
     AddP(out, n, max, t);

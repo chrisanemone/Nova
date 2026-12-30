@@ -37,9 +37,9 @@ Books are plain Markdown files in UTF-8, so they open anywhere.
 - System 7 or later, up to Mac OS 9
 - 2 MB of free memory at the least; it asks for 4 MB
 
-It has been used on a real SE/30, and in emulators under System 7.5 and
-Mac OS 9.2.2. Printing has only been checked by working out the pages: nobody
-has yet put it on paper.
+It has been used on a real SE/30, and in emulators under System 7.0,
+System 7.5 and Mac OS 9.2.2. Printing has only been checked by working out the
+pages: nobody has yet put it on paper.
 
 ## Getting it
 

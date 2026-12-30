@@ -849,7 +849,7 @@ static void AddDate(Str255 t, unsigned long secs)
 {
     Str255 d;
     short i, from = 1;
-    DateString((long)secs, abbrevDate, d, NULL);
+    IUDateString((long)secs, abbrevDate, d);
     for (i = 1; i < d[0]; i++)
         if (d[i] == ',' && d[i + 1] == ' ') {
             from = i + 2;
@@ -869,7 +869,7 @@ static void Label(Version *v, Str255 t)
         AddStr(t, "Kept ");
         AddDate(t, v->when);
         AddStr(t, ", ");
-        TimeString((long)v->when, false, d, NULL);
+        IUTimeString((long)v->when, false, d);
         memcpy(t + 1 + t[0], d + 1, d[0]);
         t[0] += d[0];
     } else {

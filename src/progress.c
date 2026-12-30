@@ -693,7 +693,7 @@ static void DrawStats(Rect *r)
         Str255 date;
         unsigned long left = (bGoal - bWords + pace - 1) / pace;
         if (left < 36500) {
-            DateString((long)((Today() + left) * 86400UL + 43200UL), abbrevDate, date, NULL);
+            IUDateString((long)((Today() + left) * 86400UL + 43200UL), abbrevDate, date);
             AddStr(s, "     At this pace, its goal around ");
             if (s[0] + date[0] < 255) {
                 memcpy(s + 1 + s[0], date + 1, date[0]);
